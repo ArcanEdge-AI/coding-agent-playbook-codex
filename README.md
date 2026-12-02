@@ -150,6 +150,18 @@ Keep the rules contributors could otherwise miss, such as a required release che
 
 For validation before remote CI, use [Local CI Preflight](skills/local-ci-preflight/SKILL.md). Adapt its [local validation contract](skills/local-ci-preflight/assets/LOCAL_VALIDATION.template.md) to inspected project commands, and merge its [portable agent snippet](skills/local-ci-preflight/assets/AGENTS.local-validation.md) only where equivalent routing is not already present. The supplied contract is intentionally `NOT_CONFIGURED`, not evidence of a passing check.
 
+### Set up your first guardrail
+
+After installing, open a project in Codex and give the agent one concrete mistake to prevent.
+
+```text
+Use $local-ci-preflight to prevent [specific recurring mistake] in this project.
+Use the project's existing code or checks where they can enforce the rule.
+If it needs a hook, prepare the project hook for my review and verify it after I trust it.
+```
+
+If you want to try the workflow first, ask for the [Git staging pilot](skills/local-ci-preflight/references/project-hooks.md#git-staging-pilot) in a disposable repository. See [first-run hook setup](INSTALL.md#first-run-hook-setup) for the trust and verification steps.
+
 Run cheap checks before dependent builds and complete affected E2E/native profiles. Reuse existing scripts and runtime ownership; optional workflow emulation is not a required framework migration. Local success does not replace authentic remote acceptance or authorize a push, deployment, or paid run.
 
 ### Prompting GPT-6.2 Sol and Astra

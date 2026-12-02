@@ -1,6 +1,6 @@
 ---
 name: local-ci-preflight
-description: Set up or run project-specific local validation before pushing code, opening a PR, or dispatching or retrying GitHub Actions. Use for local CI templates, workflow changes, and locally reproducible CI failures. Preserve read-only requests and remote deployment or acceptance gates.
+description: Set up or run project-specific local validation before pushing code, opening a PR, or dispatching or retrying GitHub Actions. Use for local CI templates, workflow changes, locally reproducible CI failures, and project hooks for recurring tool mistakes. Preserve read-only requests and remote deployment or acceptance gates.
 ---
 
 # Local CI Preflight
@@ -17,6 +17,8 @@ Catch locally reproducible failures before spending remote CI time. Reuse real p
 Inspect changed surfaces, called scripts, reusable workflows/actions, lockfiles and existing real E2E entry points. Distinguish default/integration YAML from the feature/merge-candidate revision used by a run. Follow affected producers and consumers within task scope rather than auditing unrelated projects.
 
 When wiring the contract, make local execution and GitHub call the same authoritative script entry points. Extract inline CI commands only when needed and authorized; do not maintain parallel implementations that drift.
+
+For an explicitly requested hook or a recurring tool mistake that needs interception, follow [Project hooks](references/project-hooks.md). Use the project's existing code and checks for rules they can enforce.
 
 ## Execute in dependency order
 

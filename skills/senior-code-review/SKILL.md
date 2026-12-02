@@ -25,8 +25,22 @@ Review only the checks relevant to the final diff. Preserve required gates.
 - abstractions without a demonstrated boundary, invariant, meaningful duplication, or variability
 - substantial flow replacements without evidence of a significant benefit over improving the existing implementation, accounting for migration, verification, and maintenance costs
 - unnecessary change amplification across unrelated components
-- material technical debt without its scope, rationale, and follow-up condition
 - speculative configurability
+- material technical debt without its scope, rationale, and follow-up condition
+
+### Code comments
+
+Classify comments added, removed, or affected by the diff by their purpose.
+
+- **Redundant.** Remove comments that repeat clear code.
+- **Stale.** Verify the current behavior, then correct or remove the comment.
+- **Shortcut.** Inspect the underlying compromise. Fix it within scope or record its impact and a concrete follow-up before removing the comment.
+- **Rationale.** Preserve concise inline explanations of constraints a future edit could break, including compatibility workarounds and invariants. Record significant architectural decisions in the project's decision docs and leave a one-line pointer beside the code that states the constraint.
+- **Required.** Preserve tool directives, required public documentation, and license notices.
+
+If a comment's purpose is unclear, check the surrounding code, tests, or history before removing it.
+
+When a new temporary workaround must ship, reuse an existing issue or open one in the project's issue tracker when authorized. Record the affected behavior, why the workaround is needed, the intended fix, and the condition for removing it. Link the issue in the change summary and beside the code if a future editor needs it. If filing is unavailable or unauthorized, include a ready-to-file issue in the handoff.
 
 ## Behavior and affected risks
 
