@@ -58,6 +58,8 @@ Require independent verification for consequential changes to access boundaries,
 
 Match the check to the claim. For a bug, reproduce the exact failure when feasible. For changed user-visible behavior, exercise the supported flow and its relevant dependencies. For a refactor, verify the behavior callers rely on. For a performance claim, compare representative inputs. Use deterministic tools for exact mechanical requirements. For visual work, use a supplied or existing reference, or create one when the task calls for it. Inspect the render at its intended size, correct material differences, and exercise required interactions.
 
+When a correction recurs or the user requests a guardrail, identify the failing case and the intended operation. Prefer a code change or project check that enforces the rule. If the tool action itself must be intercepted, use the project-hook procedure in `local-ci-preflight`. Within scope, create or update the narrowest hook and verify the rejected and allowed cases through Codex.
+
 For meaningful code or workflow changes, and before an authorized push, pull request, remote CI dispatch, or retry, apply `local-ci-preflight` and the project's `LOCAL_VALIDATION.md` or equivalent. Run applicable cheap checks before dependent builds, affected end-to-end flows, and required native or CI profiles. Resolve locally reproducible failures before remote retries. A local pass, a fixture, or a skipped check establishes only what was actually exercised. Preserve deployment and remote acceptance gates.
 
 ### Which tests to retain

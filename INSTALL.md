@@ -249,12 +249,21 @@ When an AI coding agent is asked to install this repo, it should:
 
 Do not modify arbitrary repositories during installation. Only use a temporary clone of this repository and user-level Codex configuration locations.
 
+## First-run hook setup
+
+Both install modes ship the [project hook procedure](skills/local-ci-preflight/references/project-hooks.md) and the staging example with `local-ci-preflight`. The installer copies these files as skill resources. Hook configuration and activation happen separately in the project that needs the rule.
+
+1. Open the target repository in Codex after installation. Use the [first guardrail prompt](README.md#set-up-your-first-guardrail) with a concrete failure, or try the staging pilot in a disposable repository.
+2. Inspect the hook definition and script the agent prepared. Review and trust the hook using **Settings → Hooks** in desktop Codex or `/hooks` in the CLI. Follow the same review process when Codex requests trust again after an update.
+3. Ask the agent to run the rejected and allowed cases through Codex and check the resulting state. A copied script, a listed hook, and a verified hook are different states.
+
 ## Validation Checklist
 
 After installation, verify:
 
 - `$CODEX_HOME/AGENTS.md` exists or was intentionally left as a pointer-only file.
 - `$CODEX_HOME/.coding-agent-playbook-codex-managed-files.tsv` exists and lists every current managed support file once.
+- The installed `local-ci-preflight` package contains `references/project-hooks.md` and its staging example assets.
 - `$CODEX_HOME/skills/reference-doc-routing/references/engineering-design.md` exists.
 - `$CODEX_HOME/skills/reference-doc-routing/references/runtime-resources.md` exists.
 - `$CODEX_HOME/skills/reference-doc-routing/references/templates/repository-AGENTS.md` exists.
