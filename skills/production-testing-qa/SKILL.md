@@ -44,7 +44,7 @@ Resolve the task mode first: assessment-only work reports findings without sourc
 2. Inspect existing test structure.
 3. Identify critical user flows from routes, UI, API, docs, or product structure.
 4. Classify test gaps as Blocker, High, Medium, or Low.
-5. For authorized remediation, check whether existing coverage exposes the identified failure. Extend a real flow only for a credible gap. In assessment mode, run authorized existing checks and report missing coverage.
+5. For authorized remediation, check whether existing coverage exposes the identified failure. Use direct observation if it settles the question. Before building a temporary or permanent test, identify a specific failure the cheaper checks would miss. Extend a real flow only for a credible gap. In assessment mode, run authorized existing checks and report missing coverage.
 6. Avoid writing brittle tests that only assert implementation details.
 7. Run the narrowest useful test command after changes.
 8. Run broader validation before final summary when practical.

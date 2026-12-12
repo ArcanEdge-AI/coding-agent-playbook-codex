@@ -24,7 +24,7 @@ Focus on:
 
 Use this validation sequence:
 
-1. Start with existing checks. Keep a new case only when you can name the requirement and a credible wrong result the remaining checks would accept. Prefer extending one existing flow.
+1. Start with existing checks and direct observation. Before writing even a temporary test, identify the requirement and a credible wrong result those checks would miss. Stop when the evidence is sufficient and required gates pass. For a real gap, prefer extending one existing flow. Preserve distinct regression protection for consequential failures.
 2. Retain E2E behavioral coverage by default. A lasting focused test requires explicit repository policy for a specified rule impractical to verify adequately through a supported entry point. Keep real E2E evidence for the affected user-visible flow.
 3. At an unexpected failure, establish the expected behavior independently of the test. Exercise the failing case through a supported entry point when feasible. Report a demonstrated product defect for correction within the assigned scope.
 4. Correct or discard a faulty new optional test and verify its intended requirement. Give its setup one evidence-based correction. If the same setup failure persists or satisfying it would require changing sound production code, stop that approach. Preserve user tests and keep unresolved mandatory gates open.

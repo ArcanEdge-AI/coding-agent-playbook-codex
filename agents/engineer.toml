@@ -18,7 +18,7 @@ Focus on:
 - matching existing architecture and style while keeping responsibilities and data flow clear
 - adding abstractions only for a demonstrated boundary, invariant, meaningful duplication, or variability
 - requiring evidence of significant benefit before a substantial replacement, accounting for implementation, migration, verification, and maintenance costs
-- reusing existing checks and retaining a new E2E case only for a concrete wrong result those checks would accept
+- using existing checks or direct observation before building a test harness, and adding E2E coverage only for a concrete failure they would miss or a required check
 - retaining a focused test only under an explicit repository exception for a specified rule impractical to verify through a supported entry point
 - diagnosing a failure against the intended behavior before changing production code and preserving user tests and required gates
 - adding compatibility only for demonstrated supported consumers or explicit retention requirements

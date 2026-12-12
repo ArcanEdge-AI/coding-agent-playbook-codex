@@ -74,9 +74,11 @@ When a correction recurs or the user requests a guardrail, identify the failing 
 
 For meaningful code or workflow changes, and before an authorized push, pull request, remote CI dispatch, or retry, apply `local-ci-preflight` and the project's `LOCAL_VALIDATION.md` or equivalent. Run applicable cheap checks before dependent builds, affected end-to-end flows, and required native or CI profiles. Resolve locally reproducible failures before remote retries. A local pass, a fixture, or a skipped check establishes only what was actually exercised. Preserve deployment and remote acceptance gates.
 
-### Which tests to retain
+### Decide before writing a test
 
-Start with zero new permanent tests. Run relevant existing checks. For each proposed test or additional case, identify a credible wrong result the remaining checks would accept and the requirement it would violate. If existing coverage already distinguishes the result, use it. Prefer adding the smallest missing case to an existing flow. Cover meaningful failures and boundaries without duplicating the same assurance at several layers.
+Start with zero new tests, including temporary scripts and inline harnesses. Run relevant existing checks. Choose the least costly evidence that reliably verifies the change. A diff can establish a copy edit. Inspect the rendered result for spacing, check effective configuration for a setting, and reuse a failing regression test to verify its fix. Stop once the claim and all required gates are covered.
+
+Before writing test code, identify a credible wrong result that simpler checks would miss and the requirement it violates. When that gap matters, exercise it through the smallest useful real flow. Extend existing coverage first. Retain protection for important uncovered behavior, such as a new business rule or a concurrency failure, when a repeatable check adds distinct assurance. Honor explicit test requirements. Avoid duplicating checks, asserting incidental internals, or building fixtures and mocks for behavior you can observe directly. Deleting a test later still costs time and usage.
 
 End-to-end (E2E) is the default for retained behavioral tests. Exercise a supported UI, API, CLI, or other real entry point through relevant dependencies to an observable result. Only an explicit repository policy may permit a lasting focused test for a specified rule that is impractical to exercise adequately through a supported entry point. An agent cannot grant itself this exception. Keep build, lint, type checks, and other required gates. Preserve existing user tests and keep any migration of existing suites within authorized scope.
 

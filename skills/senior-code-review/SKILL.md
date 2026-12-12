@@ -81,7 +81,7 @@ Would I approve this in code review?
 
 For assessment-only work, report the risk and proposed correction. When remediation is authorized, fix in-scope issues and verify them. Report remaining risks.
 
-For each proposed case, ask which specific wrong outcome could pass if this addition were removed. Prefer an existing E2E flow. A sufficient existing check can justify zero new tests. Investigate failures against the supported contract. Keep required assertions and repository gates, preserve user-owned tests, and remove only task-created diagnostics and their exclusive support after required coverage passes.
+Before recommending any test code, including a temporary harness, ask which specific wrong outcome the existing checks and direct observation would miss. Consider the effort to write, debug, and maintain the check. Flag redundant work and consequential gaps separately. Prefer an existing E2E flow. A sufficient existing check can justify zero new tests. Investigate failures against the supported contract. Keep required assertions and repository gates, preserve user-owned tests, and remove only task-created diagnostics and their exclusive support after required coverage passes.
 
 Follow the requested review format and any required project fields. Lead with actionable findings in severity order, with locations, consequences, evidence, and recommended corrections. If there are none, say so and identify material gaps. For a self-review, incorporate the result into the task response.
 
