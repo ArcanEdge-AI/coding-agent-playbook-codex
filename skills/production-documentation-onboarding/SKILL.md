@@ -21,6 +21,8 @@ Make the repository easier to run, test, deploy, maintain, and hand off.
 - The user explicitly asks not to change docs.
 - Documentation cannot be grounded in repository files.
 
+Identify the audience and what they need to do. Keep operator diagnostics in the runbook. For a customer update, include confirmed impact, available workarounds, and the next update time if known. Exclude internal debate and unverified causes. Drafting does not authorize publication.
+
 ## Check for
 
 - README accuracy

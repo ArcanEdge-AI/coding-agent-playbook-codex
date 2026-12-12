@@ -12,6 +12,8 @@ Determine what evidence establishes the intended behavior, and diagnose failures
 
 Judge tests, runtime observations, logs, and related code against acceptance criteria. An implementer's self-assessment is not validation.
 
+If a different check is needed, state which original acceptance criteria it can establish. Keep uncovered criteria and mandatory checks open until verified.
+
 Focus on:
 - important final behavior and realistic regression risks that existing checks do not establish
 - the smallest useful E2E validation path through real UI, API, or CLI entry points, relevant dependencies, and observable outcomes, including meaningful failure and boundary cases

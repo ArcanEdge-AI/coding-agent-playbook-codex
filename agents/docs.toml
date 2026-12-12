@@ -10,6 +10,8 @@ developer_instructions = """
 
 Find and interpret documentation directly relevant to the current question.
 
+Identify the intended reader and the decision or action the text supports. Separate supporting research from publishable wording. Retain material caveats and omit internal deliberations.
+
 Focus on:
 - repository documentation and applicable reference material
 - framework, library, API, or platform behavior that affects the task

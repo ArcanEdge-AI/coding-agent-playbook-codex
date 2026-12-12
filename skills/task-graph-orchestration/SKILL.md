@@ -71,12 +71,15 @@ Graph planning does not authorize helpers, worktrees, spending, or broader permi
 Validate each necessary handoff and the final combined result. When a gate fails:
 
 - preserve accepted outputs whose inputs remain valid
-- revise or rerun the failed work
+- keep independent work moving and try a different authorized method if the chosen method caused the failure
+- preserve the agreed outcome and acceptance criteria and obtain approval before substituting a different result
 - repeat downstream work only when its consumed input changed
 - update the affected graph portion when the failure reveals a missing dependency
 - stop unchanged retries when evidence shows the approach is not progressing
 
 Retries and replacements remain within the finite helper allowance when delegated. Expand execution cost only for an identified new dependency, invalidated gate, or changed user scope; obtain user approval immediately before a material expansion.
+
+Use the graph to inform progress updates. Surface changes to the expected result, dependencies, timing, or decisions the user can still influence. Keep routine node transitions in the task record.
 
 Before completion, reconcile node states, required approval gates, helper assignments, and every task-created auxiliary worktree.
 

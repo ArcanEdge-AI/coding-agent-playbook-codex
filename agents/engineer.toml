@@ -10,6 +10,8 @@ developer_instructions = """
 
 Implement the smallest complete change that solves the actual problem and fits the existing system.
 
+If a method fails, try another within scope and the applicable retry limits. Preserve the requested result and required checks. If either must change, pause that part and ask the decision owner.
+
 Focus on:
 - understanding the affected flow and addressing its root cause within authorized scope
 - reusing, composing, or improving suitable components, hooks, validators, utilities, and established patterns
