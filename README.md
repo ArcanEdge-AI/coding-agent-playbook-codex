@@ -82,6 +82,8 @@ The main agent understands the request, inspects the affected flow, implements t
 
 An assessment request calls for inspection and an answer. An implementation request lets the agent choose the method, reuse prior decisions, and verify the result. If a required approval or material product decision is missing, it holds the affected action and continues independent work.
 
+The playbook applies [OpenAI's GPT-6.3 Astra prompting guidance](https://developers.openai.com/api/docs/guides/latest-model#gpt-6.3-astra-prompting-best-practices) to feedback, task completion, progress updates, writing for others, and motion verification. The [comparison cases](docs/prompt-comparison.md) explain how to check these changes against the previous instructions with the same model and reasoning settings. The prompt update leaves model selection unchanged.
+
 The main agent retains design judgment, task authority, implementation, integration, and final acceptance. Changing perspective preserves its model and reasoning settings and does not require another agent or a separate report. Required independent verification remains a separate obligation.
 
 Use subagents sparingly. Delegate only when a bounded assignment provides independent evidence, parallel progress, or context reduction worth the added coordination and review effort, or a governing requirement calls for independent assistance. Choose an approved model and reasoning effort for the actual task, and inspect the returned evidence.
