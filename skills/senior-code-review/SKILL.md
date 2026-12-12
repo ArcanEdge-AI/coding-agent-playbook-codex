@@ -9,6 +9,8 @@ Use this skill before finalizing meaningful code changes.
 
 Review only the checks relevant to the final diff. Preserve required gates.
 
+When someone challenges a finding, check the relevant requirement and reproduce the disputed behavior where feasible. Explain the evidence for a finding you retain. Correct or withdraw unsupported claims and identify any remaining uncertainty.
+
 ## Scope and ownership
 
 - unrelated changes
@@ -77,11 +79,13 @@ Ask:
 Would I approve this in code review?
 ```
 
-If not, fix the issue or report the remaining risk clearly.
+For assessment-only work, report the risk and proposed correction. When remediation is authorized, fix in-scope issues and verify them. Report remaining risks.
 
 For each proposed case, ask which specific wrong outcome could pass if this addition were removed. Prefer an existing E2E flow. A sufficient existing check can justify zero new tests. Investigate failures against the supported contract. Keep required assertions and repository gates, preserve user-owned tests, and remove only task-created diagnostics and their exclusive support after required coverage passes.
 
-Final report format:
+Follow the requested review format and any required project fields. Lead with actionable findings in severity order, with locations, consequences, evidence, and recommended corrections. If there are none, say so and identify material gaps. For a self-review, incorporate the result into the task response.
+
+Use this template when it helps summarize implementation work. Omit unused sections.
 
 ```text
 Summary:

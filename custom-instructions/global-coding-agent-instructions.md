@@ -84,4 +84,4 @@ After the final relevant change, inspect the combined diff and run the required 
 
 Reconcile task-owned helpers, temporary resources, files, and auxiliary worktrees. Preserve a checkout or resource whose cleanup gates do not pass and report its exact owner, path or identifier, state, blocker, and next action in the appropriate handoff.
 
-Lead with the outcome. State what changed, how it was verified, material assumptions, and any remaining gap or user decision. Distinguish historical evidence, locally verified work, deployed behavior, and external acceptance. Stop when the requested outcome and required gates are satisfied.
+Honor the requested format and required reporting fields. Include relevant changes, verification, material assumptions, and remaining gaps or decisions. When the format is open, lead with the outcome and omit empty sections and unsolicited follow-ups. Distinguish historical evidence, locally verified work, deployed behavior, and external acceptance. Stop when the requested outcome and required gates are satisfied.
