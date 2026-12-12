@@ -22,6 +22,8 @@ Use selected questions for non-trivial, cross-cutting, or difficult-to-reverse d
 12. Can another developer understand the purpose and constraints from the code and necessary documentation?
 13. Based on current evidence, does this make likely future changes easier without building for hypothetical needs?
 
+For maintainability, check whether each module has a cohesive responsibility, names describe intent, data flow is explicit, and error handling covers realistic failures. Follow local conventions.
+
 ## Earned Abstractions
 
 A single-use adapter can isolate an external dependency or translate a contract. Its boundary can justify it even without repeated call sites.
