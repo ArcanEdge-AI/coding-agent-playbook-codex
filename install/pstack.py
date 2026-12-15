@@ -127,7 +127,7 @@ def install(home, requested, dry_run, keep_config, verify):
     version, files = inspect(SOURCE)
     print(f"pstack {version} - unofficial Codex port of Lauren Tan's original pstack for Cursor")
     if dry_run:
-        print(f"[dry-run] Would check {SELECTOR} and synchronize {target} if eligible.")
+        print(f"[dry-run] Would check {SELECTOR} and synchronize CODEX_HOME/playbook-pstack if eligible.")
         return False
     cli = shutil.which("codex")
     require(cli, "Codex CLI required")
@@ -192,7 +192,7 @@ def install(home, requested, dry_run, keep_config, verify):
         require(inspect(stage) == (version, files), "staging verification failed")
         backup = home / ("playbook-backup-" + work.name.lstrip("."))
         backup.mkdir(mode=0o700)
-        print(f"pstack rollback files: {backup}")
+        print("pstack rollback files in CODEX_HOME:", backup.name)
         if config.exists():
             shutil.copy2(config, backup / "config.toml")
         if target.exists():
@@ -201,7 +201,7 @@ def install(home, requested, dry_run, keep_config, verify):
             stage.rename(target)
             if previous != target:
                 if previous:
-                    print(f"Moving marketplace registration from {previous} to {target}. Original files retained.")
+                    print("Moving marketplace registration to the managed source. Original files retained.")
                     plugin("marketplace", "remove", MARKET)
                 plugin("marketplace", "add", str(target))
                 require(registration() == target, "Codex registered a different marketplace")

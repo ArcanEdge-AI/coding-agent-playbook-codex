@@ -125,7 +125,15 @@ class Installer:
         self.playbook_skill_names = sorted(path.name for path in self.skills_source.iterdir() if path.is_dir())
 
     def say(self, message: str = "") -> None:
-        print(message)
+        print(self.display(message))
+
+    def display(self, message: str) -> str:
+        for root, label in ((self.user_skills_home, "USER_SKILLS_HOME"),
+                            (self.legacy_user_skills_home, "LEGACY_SKILLS_HOME"),
+                            (self.codex_home, "CODEX_HOME"), (self.repo_root, "PLAYBOOK_ROOT"),
+                            (self.skills_source, "SKILL_SOURCE")):
+            message = message.replace(str(root), label)
+        return message
 
     def sha256(self, path: Path) -> str:
         digest = hashlib.sha256()
@@ -490,7 +498,14 @@ def parse_args() -> argparse.Namespace:
                         help="Install the unofficial Codex port of Lauren Tan's pstack and track bundled updates.")
     plugin.add_argument("--without-pstack", dest="pstack", action="store_false",
                         help="Skip pstack installation and updates without removing it.")
+    parser.add_argument("--diagnose", action="store_true", help="Check Windows CLI settings and runtime without installing.")
+    parser.add_argument("--repair-config", action="store_true", help="Remove confirmed ignored user booleans during diagnosis.")
+    parser.add_argument("--prefer-mxc", action="store_true", help="Save a verified MXC recovery during diagnosis.")
     args = parser.parse_args()
+    if (args.repair_config or args.prefer_mxc) and (not args.diagnose or args.keep_config):
+        parser.error("Repairs require --diagnose and cannot be used with --keep-config")
+    if args.diagnose and (args.full or args.support_only or args.verify_skills or args.pstack is not None):
+        parser.error("--diagnose runs separately from installation")
     if args.dry_run and args.verify_skills:
         parser.error("--verify-skills requires an actual installation")
     return args
@@ -522,7 +537,7 @@ def persist_compression(cli, home, cwd, verify):
         if original is not None:
             backup = home / ("config.toml.bak." + datetime.now().strftime("%Y%m%d%H%M%S%f"))
             shutil.copy2(config, backup)
-            print(f"Configuration backup: {backup}")
+            print("Configuration backup in CODEX_HOME:", backup.name)
             shutil.copymode(config, staged)
         else:
             staged.chmod(0o600)
@@ -586,7 +601,11 @@ def main() -> int:
     try:
         import pstack
 
-        home = Installer(mode=mode, dry_run=True).codex_home
+        current = Installer(mode=mode, dry_run=True)
+        home = current.codex_home
+        if args.diagnose:
+            from diagnostics import diagnose
+            return diagnose(args, home)
         if args.pstack or (args.pstack is None and (home / "playbook-pstack").exists()):
             if not (pstack.SOURCE / pstack.INDEX).is_file():
                 raise ValueError("Missing pstack marketplace. Use the complete distribution or --without-pstack.")
@@ -613,8 +632,13 @@ def main() -> int:
         if not args.dry_run and not checked:
             verify_skills(args.verify_skills, args.keep_config, connected=not args.bundled_skills)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
-        print(f"ERROR: {error}", file=sys.stderr)
+        message = current.display(str(error)) if "current" in locals() else "Check installer paths."
+        print(f"ERROR: {message}", file=sys.stderr)
         return 1
+    if not args.dry_run:
+        print("Installation complete. Shell execution not checked.")
+        if os.name == "nt":
+            print("For Windows CLI readiness, run install.ps1 -Diagnose or Diagnose.cmd.")
     return 0
 
 
