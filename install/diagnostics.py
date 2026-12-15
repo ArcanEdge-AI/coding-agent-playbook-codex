@@ -137,7 +137,7 @@ def snapshot(path):
 
 
 def replace_file(path, staged, backup):
-    # ReplaceFile preserves the destination DACL and retains the displaced file.
+    # Keep the displaced file for recovery. The replacement already has a verified DACL.
     import ctypes
     from ctypes import wintypes
 
@@ -149,38 +149,63 @@ def replace_file(path, staged, backup):
 
 
 def commit(path, original, updated, verify):
+    import windows_acl
+
     backup = path.with_name("config.toml.bak." + secrets.token_hex(8))
-    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
-        stage = Path(folder) / "config.toml"
-        stage.write_bytes(updated)
-        require(snapshot(path) == original, "Configuration changed. Retry after closing other writers.")
-        if original is None:
+    if original is None:
+        with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+            stage = Path(folder) / "config.toml"
+            stage.write_bytes(updated)
             stage.rename(path)  # Windows refuses an occupied destination.
-        else:
+    else:
+        access = windows_acl.identity(path)
+        with windows_acl.sibling(path, updated, access) as stage:
+            require(
+                snapshot(path) == original and windows_acl.identity(path) == access,
+                "Configuration changed. Retry after closing other writers.",
+            )
             print("Recovery filename in CODEX_HOME:", backup.name)
             replace_file(path, stage, backup)
-        try:
-            if original is not None:
-                require(snapshot(backup) == original, "Concurrent edit saved in recovery copy.")
-            verify()
-            require(snapshot(path) == updated, "Configuration changed during verification.")
-        except BaseException:
-            if snapshot(path) != updated:
-                raise DiagnosticError("Concurrent changes preserved. Review configuration and any backup.")
-            if original is None:
-                path.unlink()
-            else:
-                # Preserve a concurrent edit displaced during replacement, including on rollback.
-                saved = snapshot(backup)
-                require(saved is not None, "Backup missing. Review configuration manually.")
-                stage.write_bytes(saved)
-                require(snapshot(path) == updated, "Concurrent edit preserved. Review the backup.")
+    installed_access = windows_acl.identity(path)
+    saved = snapshot(backup) if original is not None else None
+    try:
+        if original is not None:
+            require(saved == original, "Concurrent edit saved in recovery copy.")
+            require(
+                installed_access == access and windows_acl.identity(backup) == access,
+                "Configuration permissions changed during replacement.",
+            )
+        verify()
+        require(
+            snapshot(path) == updated and windows_acl.identity(path) == installed_access,
+            "Configuration changed during verification.",
+        )
+    except BaseException:
+        if snapshot(path) != updated or windows_acl.identity(path) != installed_access:
+            raise DiagnosticError("Concurrent changes preserved. Review configuration and any backup.")
+        if original is None:
+            path.unlink()
+        else:
+            # The backup retains the permissions that apply to its original bytes.
+            require(
+                saved is not None and snapshot(backup) == saved and windows_acl.identity(backup) == access,
+                "Recovery copy missing or changed. Review manually.",
+            )
+            with windows_acl.sibling(backup, saved, access) as stage:
+                require(
+                    snapshot(path) == updated and windows_acl.identity(path) == installed_access,
+                    "Concurrent edit preserved. Review the backup.",
+                )
                 displaced = backup.with_suffix(backup.suffix + ".rollback")
                 replace_file(path, stage, displaced)
                 require(snapshot(displaced) == updated, "Concurrent edit retained in the .rollback copy.")
+                require(
+                    snapshot(path) == saved and windows_acl.identity(path) == access,
+                    "Check restored data and permissions against the recovery copy.",
+                )
                 displaced.unlink()
-            print("Recheck failed. Restored prior configuration.")
-            raise
+        print("Recheck failed. Restored prior configuration.")
+        raise
 
 
 def run(cli, cwd, *args):

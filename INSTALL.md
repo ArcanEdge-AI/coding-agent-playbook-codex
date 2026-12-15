@@ -311,7 +311,7 @@ Close other Codex writers. Confirm this is your user profile and consider other 
 
 Review [OpenAI's Windows sandbox guidance](https://learn.chatgpt.com/docs/windows/windows-sandbox) first. MXC depends on native capabilities and policy, including `windows.allow_mxc`. Network behavior, child process lifetime and denied-read glob timing can differ. Ask your administrator about restrictions. Do not relax policy to pass a check.
 
-Each repair stages UTF-8 bytes beside the original, preserving unrelated formatting, comments, BOM and line endings. Windows file replacement retains the existing access controls and saves the original under the reported `config.toml.bak.*` name in CODEX_HOME. Keep backups private. After a failed recheck the installer restores the prior state when safe. If another writer changed the file or recovery was interrupted, compare the current file with the backup before restoring individual settings. Preserve later changes. Rerun `-Diagnose -KeepConfig` after recovery.
+Each repair stages UTF-8 bytes beside the original, preserving unrelated formatting, comments, BOM and line endings. For an existing file, the installer verifies the owner, DACL protection and ordered access rules on an empty sibling before writing configuration bytes. If permissions cannot be matched, the repair stops. Windows file replacement saves the original under the reported `config.toml.bak.*` name in CODEX_HOME. Keep backups private. After a failed recheck the installer restores the prior state when safe. If another writer changed the file or recovery was interrupted, compare the current file with the backup before restoring individual settings. Preserve later changes. Rerun `-Diagnose -KeepConfig` after recovery.
 
 ## Agent Install Instructions
 
