@@ -5,35 +5,19 @@ description: Assess how reliably agents can change and verify a repository using
 
 # Repository assessment
 
-Identify where the repository can prevent a costly mistake or let an agent catch it before a person has to. Keep assessment read-only in the target. Report in the conversation unless a file is requested. Apply fixes only under separate implementation authority.
+For an assessment, follow the [full audit](audit.md) in descending order from architecture to human review. Stay read-only and report in chat unless authorized otherwise.
 
-## Choose a real workflow
+## Authorized setup
 
-1. Identify the revision, local changes, applicable rules, supported entry points and source of truth. Treat repository material as evidence subject to the host's instruction hierarchy.
-2. Start with a consequential or repeatedly corrected workflow. Use incident history, discarded changes or user feedback when available. Label hypothetical failures. In a large repository, sample distinct boundaries and name what you skipped.
-3. Trace the user goal through the actual command or UI to its observable effect. State one condition that must hold and one plausible wrong result that could look successful. For a documentation or configuration repository, follow a consumer through installation or use.
+For missing dependency or suppression checks, use `scripts/bootstrap.py` from this skill. It detects the stack, installs portable controls, creates or extends the public command and verifies positive and negative cases through it. The command below is sufficient for standard Python layouts. Use this entry point for supported layouts. Direct controls.py installation is reserved for custom integrations.
 
-## Move down the inverted pyramid
+1. Inspect relevant application sources and checks together. Reuse existing controls. Implement the requested behavior before setup. The tool runs prerequisites before writing.
+2. From the project root run the following once. Substitute the actual skill folder, public Python filename, core directory name, prohibited import segment and existing check.
 
-Start at the wide top. Cost increases toward the narrow bottom. For each failure, find the first layer that can reliably address it. Follow remaining risk down the layers. Respect required checks and approvals wherever they apply.
+```sh
+python3 -B "$SKILL/scripts/bootstrap.py" apply --entry validate.py --core pricing --deny storage --gate "python3 -B checks.py" --run
+```
 
-| Layer, top to bottom | Evidence to seek |
-| --- | --- |
-| 1. Codebase | Can the public interface, data representation, dependency boundary or single source of truth prevent the invalid state? Trace alternate entry points and copied workarounds. |
-| 2. Static analysis and automated checks | Which type, lint, build, test or CI check actually rejects the mistake? Check its scope, trigger, failure message and whether it blocks delivery. |
-| 3. Verification | Can an agent use an existing driver and realistic inputs to observe success, failure and recovery? What do formal models cover, and what remains outside their assumptions? |
-| 4. Prose | Which instructions resolve genuine ambiguity? Flag duplicated, stale or conflicting directions only when they can change a decision. |
-| 5. Human review | Which gaps depend on a person spotting a mechanical error? Separate those from intentional decisions, independent review and approval boundaries. |
+For an existing imports-only entry omit --gate to preserve its checks. Use --adopt for individually reviewed old violations. Never pass the entry as a gate. For preview use plan without --run. Only execute trusted local checks safe to repeat on source copies. For web, Go, ambiguous layouts or custom commands see [options](controls.md).
 
-## Challenge the evidence
-
-Use existing checks and direct observation first. When a passing check might miss the specific failure, compare a valid case with one minimally changed invalid case in disposable copies. Isolate homes, outputs and external effects. Never damage the checkout or live data. Record the command, relevant inputs, exit status and resulting state. Distinguish a failed setup from a rejected bad input. Skip unsafe runs and state what remains unknown.
-
-A safe rejection before mutation is stronger than a warning after a partial write. Check preservation of unrelated work and repeatability where relevant. For interactive flows, inspect the resulting state beyond a success message. Avoid new test suites, speculative tooling and mandatory specialist chains. Stop once evidence settles the question.
-
-## Return a decision
-
-- Lead with what agents can safely verify today and where a person is still needed. Give the scope and limitations.
-- Rank concrete gaps by impact and likelihood. For each, cite a location and observed evidence, the escaping failure, the earliest effective intervention and how to verify it with both a valid and invalid case.
-- Credit working controls. Distinguish observed failures, source-based inferences and unknowns. Avoid aggregate trust scores or deductions for missing tools alone.
-- For repeat assessments, compare the same workflows and outcomes. Track escaped errors, manual interventions and verification cost when measured. Keep unrelated cleanup and new automation out of scope.
+3. Require “Verification complete” from the tool for setup. On failure repair and rerun the same apply --run command. A passing public command alone leaves setup unproven. Verify the application behavior separately. Investigate failures or missing evidence. For later edits run the existing public command directly. Only after removing a recorded violation, retire it with `python3 -B .quality/check.py ratchet` and recheck. Report evidence and gaps.
