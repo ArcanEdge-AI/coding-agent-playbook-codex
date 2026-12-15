@@ -2,6 +2,8 @@
 
 The playbook's original material remains MIT-licensed under [LICENSE](LICENSE). Imported third-party work keeps the license and attribution listed below. Inclusion does not claim original authorship or endorsement.
 
+Connected installations use the publisher plugins [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) and [blader/humanizer](https://github.com/blader/humanizer) under their MIT licenses. Both website tasks share the official frontend skill. The local approval workflows below are bundled playbook adaptations.
+
 | Bundled skill | Source and credit | License | Packaging notes |
 | --- | --- | --- | --- |
 | [design-taste-frontend](skills/design-taste-frontend/SKILL.md) | [Taste Skill 2.5.1](https://github.com/Leonxlnx/taste-skill/releases/tag/v2.5.1), Leonxlnx | [MIT](skills/design-taste-frontend/LICENSE) | Includes the design kit, references, site checks, and finish gate. The Codex edition invokes the gate explicitly. [Source commit](skills/design-taste-frontend/NOTICE.md) |

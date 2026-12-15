@@ -53,11 +53,11 @@ def visible(items):
                 raise ValueError("Unsupported skill catalog format")
             roots = dict(re.findall(r"(?m)^- `(r\d+)` = `([^`]+)`", header))
             for line in catalog.split("</skills_instructions>")[0].splitlines():
-                short = re.fullmatch(r"- ([\w.-]+) \[(r\d+)\]", line.strip())
-                long = re.fullmatch(r"- ([\w.-]+): .*?\(file: (.+)\)", line.strip())
+                short = re.fullmatch(r"- ([\w.:-]+) \[(r\d+)\]", line.strip())
+                long = re.fullmatch(r"- ([\w.:-]+): .*?\(file: (.+)\)", line.strip())
                 if short:
                     name, alias = short.groups()
-                    path = Path(roots[alias]) / name / "SKILL.md"
+                    path = Path(roots[alias]) / name.split(":")[-1] / "SKILL.md"
                 elif long:
                     name, raw = long.groups()
                     path = Path(raw)
@@ -88,7 +88,7 @@ class CompressionRestoresCatalog(ValueError):
     """The default catalog failed, but the supported compression trial succeeded."""
 
 
-def check(commands, cwd, project, root, names, strict=False):
+def check(commands, cwd, project, root, names, strict=False, plugin_root=None):
     expected = {(name, (root / name / "SKILL.md").resolve()) for name in names}
     skills = registered(commands["discover"], cwd, project)
     enabled = {(s["name"], Path(s["path"]).resolve()) for s in skills if s.get("enabled", True)}
@@ -98,6 +98,16 @@ def check(commands, cwd, project, root, names, strict=False):
     if missing:
         raise ValueError("Missing or disabled registrations: " + ", ".join(sorted(n for n, _ in missing)))
     print(f"Registered {len(expected)}/{len(expected)}", flush=True)
+    if plugin_root:
+        plugin = {("pstack-codex:" + f.parent.name, f.resolve())
+                  for f in (plugin_root / "skills").glob("*/SKILL.md")}
+        if not plugin or plugin - enabled:
+            raise ValueError(f"pstack registration incomplete: {len(plugin & enabled)}/{len(plugin)}")
+        print(f"Registered {len(plugin)} pstack skills. Explicit-only skills stay out of the automatic catalog.")
+        for pair in plugin:
+            policy = pair[1].parent / "agents" / "openai.yaml"
+            if not policy.exists() or "allow_implicit_invocation: false" not in policy.read_text(encoding="utf-8"):
+                expected.add(pair)
     shown = visible(json.loads(run(commands["prompt"], cwd)))
     if strict and shown - expected:
         raise ValueError("Unexpected local skills in benchmark prompt")

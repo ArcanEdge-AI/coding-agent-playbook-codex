@@ -1,4 +1,4 @@
-"""Install the bundled full edition and ask the local Codex CLI to list skills."""
+"""Install the connected full edition and ask the local Codex CLI to list skills."""
 import os
 from pathlib import Path
 import subprocess
@@ -15,7 +15,7 @@ def main():
         raise RuntimeError("Empty CODEX_HOME. Unset it or set it to the Codex directory.")
     print("Installing full playbook to", home, flush=True)
     subprocess.run([sys.executable, "-B", str(root / "install/install.py"),
-                    "--full", "--bundled-skills", "--verify-skills"], check=True)
+                    "--full", "--verify-skills"], check=True)
     text = (home / "AGENTS.md").read_text(encoding="utf-8")
     full = (root / "custom-instructions/global-coding-agent-instructions.md").read_text(encoding="utf-8").strip()
     minimal = (root / "custom-instructions/minimal-experimental.md").read_text(encoding="utf-8").strip()

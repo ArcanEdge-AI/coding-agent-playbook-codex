@@ -59,7 +59,7 @@ Use full mode for this install or update, even if an older installation exists.
 Use support-only mode only if I explicitly request it.
 Preserve instructions outside the managed section and back up existing files before replacing them.
 Install the global instructions, self-contained skills, and supported custom subagents.
-Use the installer’s default release check for Impeccable, Humanizer, and Taste Skill.
+Use the default connected installer for the official Leonxlnx Taste and blader Humanizer plugins and the upstream Impeccable release.
 Include Intuitive Software Design from the Codex plugin marketplace; reuse the maintained marketplace installation when available.
 Report the installed files, backups, preservation warnings, and validation results.
 ```
@@ -110,7 +110,9 @@ It installs global instructions, self-contained reusable skills, and custom suba
 
 ### Agent install
 
-Ask your coding agent to install the repo URL and follow `INSTALL.md`. The installer checks and pulls the latest stable releases of Impeccable, Humanizer, and Taste Skill on each install or update. [Release refresh and offline options](INSTALL.md#refresh-third-party-skills)
+Ask your coding agent to install the repo URL and follow `INSTALL.md`. Connected setup uses Leonxlnx’s Taste plugin for both new builds and redesigns, blader’s Humanizer plugin and the upstream Impeccable release. Codex manages plugin updates. [Release refresh and offline options](INSTALL.md#refresh-third-party-skills)
+
+Connected setup requires the Codex CLI with plugin support. [Optional site approval prompts](codex-prompts/taste-sites.md) call the official Taste skill directly.
 
 For a manual install, clone the repo and run the commands below. Add `--bundled-skills` to install the checkout's versions offline.
 
@@ -258,16 +260,16 @@ The evidence framework makes recorded results inspectable. It does not claim uni
 | Agent autonomy | [`repository-assessment`](skills/repository-assessment/SKILL.md) | Trace a workflow down the trust pyramid and identify where an agent can prevent or detect recurring mistakes. |
 | Repository reviews | [`multi-role-repo-review`](skills/multi-role-repo-review/SKILL.md), [`technical-debt-auditor`](skills/technical-debt-auditor/SKILL.md) | Evidence-backed cross-functional reviews and resumable technical-debt audits. |
 | Platform documentation | [`platform-documentation`](skills/platform-documentation/SKILL.md) | Discover behavior from implementation, then write or correct documentation for its readers. |
-| Frontend design | [`design-taste-frontend`](skills/design-taste-frontend/SKILL.md), [`impeccable`](skills/impeccable/SKILL.md) | Imported design guidance with supporting resources and upstream attribution. |
-| Taste workflows | [`taste-new-website`](skills/taste-new-website/SKILL.md), [`taste-redesign-website`](skills/taste-redesign-website/SKILL.md) | Staged briefs, design approval, implementation, and verification derived from Taste's prompt guide. |
-| Writing | [`humanizer`](skills/humanizer/SKILL.md) | Imported guidance for editing AI-generated prose while preserving meaning and voice. |
+| Bundled design sources | [`design-taste-frontend`](skills/design-taste-frontend/SKILL.md), [`impeccable`](skills/impeccable/SKILL.md) | Imported design guidance with supporting resources and upstream attribution. |
+| Bundled-only playbook workflows | [`taste-new-website`](skills/taste-new-website/SKILL.md), [`taste-redesign-website`](skills/taste-redesign-website/SKILL.md) | Staged briefs, design approval, implementation, and verification derived from Taste's prompt guide. |
+| Bundled writing source | [`humanizer`](skills/humanizer/SKILL.md) | Imported guidance for editing AI-generated prose while preserving meaning and voice. |
 | Production readiness | [`production-pass-orchestrator`](skills/production-pass-orchestrator/SKILL.md), [`production-readiness-report`](skills/production-readiness-report/SKILL.md), and eleven specialist skills | Evidence-backed assessments, scoped remediation, release gates, and reports across the complete production flow. |
 | Companion marketplace plugin | [Intuitive Software Design](plugins/README.md) | The maintained marketplace plugin, providing nine design and evaluation skills in version 1.5.0. Managed separately from standalone skill files. |
 | Third-party credits | [`THIRD_PARTY.md`](THIRD_PARTY.md) | Sources, retained licenses, and packaging adaptations for imported skills. |
 | Role profiles | `agents/` | Planning, engineering, review, testing, and documentation perspectives for direct main-agent use or bounded subagent assignments with task-based model selection. |
 | Repo guidance | `AGENTS.md` | Instructions for maintaining this public playbook repository. |
 
-The standalone collection contains 34 skills. The production specialists are:
+Connected setup provides 30 standalone skills plus two publisher skills. The bundled edition contains 34 standalone skills. The production specialists are:
 
 | Skill | Focus |
 | --- | --- |
