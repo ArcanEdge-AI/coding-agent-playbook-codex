@@ -6,3 +6,7 @@ skills/impeccable/** -text
 skills/impeccable/scripts/impeccable text eol=lf
 
 install/*.cmd text eol=crlf
+
+# Preserve upstream bytes for the port checksum manifest.
+plugins/pstack-local/plugins/** -text -whitespace
+plugins/pstack-local/checksums.json -text

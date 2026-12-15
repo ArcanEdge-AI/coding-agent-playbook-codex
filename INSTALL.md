@@ -194,6 +194,24 @@ Support-only install:
 - still copies self-contained skills and custom agent definitions
 - still updates the managed-file manifest and safely retires unchanged files removed from later playbook releases
 
+## Optional pstack port
+
+Lauren Tan created [pstack for Cursor](https://github.com/cursor/plugins/tree/main/pstack). Our [optional Codex port](plugins/pstack-local/README.md) is an unofficial adaptation maintained by ArcanEdge AI. The installer keeps this local plugin separate from the 34 standalone skills and from Intuitive Software Design. Use a Codex CLI with local marketplace, plugin listing and prompt inspection support.
+
+From the repository root on Windows run:
+
+```powershell
+py -3 install/install.py --full --bundled-skills --with-pstack
+```
+
+On macOS or Linux use `python3 install/install.py --full --bundled-skills --with-pstack`. The PowerShell launcher accepts `-WithPstack`. Support-only mode also accepts the option. The standard Windows double-click launcher updates an opted-in installation but does not opt users in.
+
+- **First install.** The installer verifies the bundled checksums, stages the marketplace in `$CODEX_HOME/playbook-pstack` and uses Codex to install `pstack-codex@pstack-local`. If you already registered the original local port, the explicit option moves a matching registration to the managed directory and preserves the original source. Back up customizations before changing registrations.
+- **Updates.** Get the latest playbook and rerun the normal installer. An enabled managed installation follows the reviewed bundle, even with `--bundled-skills`. Updates do not poll Cursor or run a background job. An unchanged installation is verified in place. Disabled or removed registrations stay inactive. Use `--without-pstack` or `-WithoutPstack` to skip it for one run. Use this with `--keep-config` if a registration change would be needed.
+- **Recovery.** The installer refuses downgrades and unexpected package or active cache changes. Close other Codex writers during updates. The installer prints the backup directory for private configuration and plugin files. On activation failure it attempts to restore them. The standalone playbook installation happens first and remains installed. Keep backups private.
+- **Verification.** Check `codex plugin list --marketplace pstack-local --json` for the installed version and enabled state. The installer verifies registered skill names and paths and checks the automatic catalog separately. Expect 63 registered plugin skills and 35 automatic entries from these packages (34 standalone plus setup). In a new session try `$pstack-codex:poteto-help`.
+- **Removal.** Run `codex plugin remove pstack-codex@pstack-local`. If the marketplace belongs solely to this installation, run `codex plugin marketplace remove pstack-local`. Preserve any custom files before manually removing the managed directory. Later installs require explicit opt-in to register it again.
+
 ## Refresh Third-Party Skills
 
 The installer checks the official release channels on every full or support-only run, including `--dry-run`. It resolves each stable release tag to its commit, reuses the bundled copy when the release and commit match, and downloads a different release into a temporary directory. It reports the selected tags and commits. The versions in [THIRD_PARTY.md](THIRD_PARTY.md) identify the copies in this checkout.

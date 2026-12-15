@@ -1,4 +1,10 @@
-# Companion marketplace plugin
+# Codex plugins
+
+## Optional local plugin
+
+Lauren Tan created [pstack for Cursor](https://github.com/cursor/plugins/tree/main/pstack). Our [optional Codex port](pstack-local/README.md) is an unofficial adaptation maintained by ArcanEdge AI. See [installation and updates](../INSTALL.md#optional-pstack-port).
+
+## Companion marketplace plugin
 
 Use the maintained Codex marketplace release of **Intuitive Software Design** alongside this playbook. The Python installer manages the playbook's standalone skills and five agents; the Codex plugin manager manages this companion separately.
 

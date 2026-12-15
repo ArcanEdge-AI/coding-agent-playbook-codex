@@ -49,6 +49,8 @@
 
 ## Install with One Prompt
 
+Lauren Tan created [pstack for Cursor](https://github.com/cursor/plugins/tree/main/pstack). Our [optional Codex port](plugins/pstack-local/README.md) is an unofficial adaptation maintained by ArcanEdge AI. To include it, add “Install the bundled pstack port with `--with-pstack`” to your prompt. [Install and update pstack](INSTALL.md#optional-pstack-port).
+
 The easiest install path is to give this repo URL to your coding agent:
 
 ```text
@@ -262,6 +264,7 @@ The evidence framework makes recorded results inspectable. It does not claim uni
 | Taste workflows | [`taste-new-website`](skills/taste-new-website/SKILL.md), [`taste-redesign-website`](skills/taste-redesign-website/SKILL.md) | Staged briefs, design approval, implementation, and verification derived from Taste's prompt guide. |
 | Writing | [`humanizer`](skills/humanizer/SKILL.md) | Imported guidance for editing AI-generated prose while preserving meaning and voice. |
 | Production readiness | [`production-pass-orchestrator`](skills/production-pass-orchestrator/SKILL.md), [`production-readiness-report`](skills/production-readiness-report/SKILL.md), and eleven specialist skills | Evidence-backed assessments, scoped remediation, release gates, and reports across the complete production flow. |
+| Optional local plugin | [pstack for Codex](plugins/pstack-local/README.md) | Unofficial port of Lauren Tan’s pstack. 63 namespaced workflows, updated with the playbook after opt-in. |
 | Companion marketplace plugin | [Intuitive Software Design](plugins/README.md) | The maintained marketplace plugin, providing nine design and evaluation skills in version 1.5.0. Managed separately from standalone skill files. |
 | Third-party credits | [`THIRD_PARTY.md`](THIRD_PARTY.md) | Sources, retained licenses, and packaging adaptations for imported skills. |
 | Role profiles | `agents/` | Planning, engineering, review, testing, and documentation perspectives for direct main-agent use or bounded subagent assignments with task-based model selection. |
@@ -584,9 +587,14 @@ skills/worktree-lifecycle/references/worktrees.md
 │   ├── install.py
 │   ├── install.ps1
 │   ├── install.sh
+│   ├── pstack.py
+│   ├── setup_playbook.py
+│   ├── Install and verify.cmd
+│   ├── skill_visibility.py
 │   ├── skill_releases.py
 │   └── support-only-pointer.md
 ├── plugins/
+│   ├── pstack-local/
 │   └── README.md
 └── skills/
     ├── design-taste-frontend/

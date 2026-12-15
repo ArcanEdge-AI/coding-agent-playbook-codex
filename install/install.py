@@ -477,6 +477,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--bundled-skills", action="store_true", help="Use the bundled third-party versions without contacting GitHub.")
     parser.add_argument("--verify-skills", action="store_true", help="Require Codex registration and prompt visibility after installation.")
     parser.add_argument("--keep-config", action="store_true", help="Report a successful compression trial without persisting it.")
+    plugin = parser.add_mutually_exclusive_group()
+    plugin.add_argument("--with-pstack", dest="pstack", default=None, action="store_true",
+                        help="Install the unofficial Codex port of Lauren Tan's pstack and track bundled updates.")
+    plugin.add_argument("--without-pstack", dest="pstack", action="store_false",
+                        help="Skip pstack installation and updates without removing it.")
     args = parser.parse_args()
     if args.dry_run and args.verify_skills:
         parser.error("--verify-skills requires an actual installation")
@@ -529,7 +534,7 @@ def persist_compression(cli, home, cwd, verify):
         print("Verified experimental compress_skill_paths in the installed defaults.")
 
 
-def verify_skills(required, keep_config):
+def verify_skills(required, keep_config, plugin_root=None):
     cli = shutil.which("codex")
     if not cli:
         if required:
@@ -545,7 +550,8 @@ def verify_skills(required, keep_config):
                 "compressed": [cli, "debug", "prompt-input", "--enable", "compress_skill_paths"]}
     with TemporaryDirectory(prefix="playbook-check-") as cwd:
         def verify():
-            check(commands, cwd, cwd, installer.user_skills_home, installer.playbook_skill_names)
+            check(commands, cwd, cwd, installer.user_skills_home, installer.playbook_skill_names,
+                  plugin_root=plugin_root)
 
         try:
             verify()
@@ -576,7 +582,13 @@ def main() -> int:
                 staged = Path(temporary)
                 stage_skills(bundled, staged)
                 Installer(mode=mode, dry_run=args.dry_run, skills_source=staged).run()
-        if not args.dry_run:
+        sys.dont_write_bytecode = True
+        from pstack import install as install_pstack
+
+        home = Installer(mode=mode, dry_run=True).codex_home
+        checked = install_pstack(home, args.pstack, args.dry_run, args.keep_config,
+                                 lambda root: verify_skills(True, args.keep_config, root))
+        if not args.dry_run and not checked:
             verify_skills(args.verify_skills, args.keep_config)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
