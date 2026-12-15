@@ -216,11 +216,25 @@ def prepare(installer, previous, cwd, bundled, keep_config=False):
                 cli(cwd, "add", selector)
                 added.append(selector)
         verify(cwd)
-    except Exception:
+    except Exception as original:
+        failures = []
         for selector in reversed(added):
-            cli(cwd, "remove", selector)
+            try:
+                cli(cwd, "remove", selector)
+            except Exception as error:
+                failures.append(f"Check plugin {selector} before retrying removal: {error}")
         for folder, dest in moved:
-            dest.rename(folder)
+            try:
+                if folder.is_symlink() or folder.exists() or folder.parent.resolve() != folder.parent:
+                    raise ValueError("destination occupied or redirected")
+                dest.rename(folder)
+            except Exception as error:
+                failures.append(f"Review backup {dest} before restoring to {folder}: {error}")
+        if failures:
+            raise ValueError(
+                f"Provider migration failed: {original}\nRecovery incomplete:\n"
+                + "\n".join(failures)
+            ) from original
         raise
 
 
