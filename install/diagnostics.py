@@ -190,20 +190,20 @@ def run(cli, cwd, *args):
 
 
 # A successful child must observe both access denials. A launch failure never counts.
-READ = """
+# Use cmdlets so the same probes work under PowerShell ConstrainedLanguage.
+READ = r"""
 $ErrorActionPreference = 'Stop'
-$marker = [IO.Path]::GetFullPath('marker.txt')
-if ([IO.File]::ReadAllText($marker) -ne 'TOKEN') {exit 10}
-try { [IO.File]::WriteAllText($marker, 'changed'); exit 11 }
+if ((Get-Content -Raw -LiteralPath .\marker.txt) -cne 'TOKEN') {exit 10}
+try { Set-Content -NoNewline -Encoding Ascii -LiteralPath .\marker.txt -Value 'changed'; exit 11 }
 catch [System.UnauthorizedAccessException] {}
-try { [IO.File]::WriteAllText([IO.Path]::GetFullPath('create.txt'), 'changed'); exit 12 }
+try { Set-Content -NoNewline -Encoding Ascii -LiteralPath .\create.txt -Value 'changed'; exit 12 }
 catch [System.UnauthorizedAccessException] {}
 Write-Output 'READ_TOKEN'
 """
-WRITE = """
+WRITE = r"""
 $ErrorActionPreference = 'Stop'
-if ([IO.File]::ReadAllText([IO.Path]::GetFullPath('marker.txt')) -ne 'TOKEN') {exit 10}
-[IO.File]::WriteAllText([IO.Path]::GetFullPath('create.txt'), 'TOKEN')
+if ((Get-Content -Raw -LiteralPath .\marker.txt) -cne 'TOKEN') {exit 10}
+Set-Content -NoNewline -Encoding Ascii -LiteralPath .\create.txt -Value 'TOKEN'
 Write-Output 'WRITE_TOKEN'
 """
 
