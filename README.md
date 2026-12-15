@@ -82,6 +82,20 @@ The main agent understands the request, inspects the affected flow, implements t
 
 An assessment request calls for inspection and an answer. An implementation request lets the agent choose the method, reuse prior decisions, and verify the result. If a required approval or material product decision is missing, it holds the affected action and continues independent work.
 
+[Lauren Tan’s trust pyramid](https://www.youtube.com/watch?v=O_zcc6Xl12g&t=123s) helps decide where to invest when a mistake recurs. For example, suppose a save succeeds, the response times out and a retry creates a duplicate.
+
+| Layer | How it helps with a duplicate save |
+| --- | --- |
+| Codebase | Give the operation a stable identity and enforce uniqueness at the shared write boundary. |
+| Static analysis and automated checks | Make the operation ID required and check callers for missing IDs. |
+| Verification | Retry after a timeout with safe data and confirm one persisted record. A model can also explore concurrent retries. |
+| Prose | Explain when a second action represents a genuinely new request. |
+| Human review | Resolve disputed business intent and obtain any required approvals. |
+
+Start at the wide top with the codebase and move down as needed. Cost rises toward human review. Required reviews and approvals still apply at their designated point. The [architecture](skills/production-architecture-review/SKILL.md#check-dependency-boundaries), [code quality](skills/production-code-quality/SKILL.md#prevent-recurring-mistakes) and [QA](skills/production-testing-qa/SKILL.md#verify-the-outcome) guides cover these decisions.
+
+The [minimal benchmark variant](custom-instructions/minimal-experimental.md) keeps specialist guidance optional unless requested or required. It is an experimental comparison prompt. It omits several explicit workflow routes from the full instructions. The installer continues to use the full instructions by default.
+
 The playbook applies [OpenAI's GPT-6.3 Astra prompting guidance](https://developers.openai.com/api/docs/guides/latest-model#gpt-6.3-astra-prompting-best-practices) to feedback, task completion, progress updates, writing for others, and motion verification. The [comparison cases](docs/prompt-comparison.md) explain how to check these changes against the previous instructions with the same model and reasoning settings. The prompt update leaves model selection unchanged.
 
 The main agent retains design judgment, task authority, implementation, integration, and final acceptance. Changing perspective preserves its model and reasoning settings and does not require another agent or a separate report. Required independent verification remains a separate obligation.
@@ -241,18 +255,19 @@ The evidence framework makes recorded results inspectable. It does not claim uni
 | Skill resources | `skills/*/references/` and `skills/*/assets/` | Supporting guidance and templates packaged with the workflow that owns them. |
 | Skills | `skills/` | Self-contained workflows for local CI preflight, task graphs, subagents, worktrees, feature-branch promotion, legacy-path retirement, multi-session coordination, handoffs, session cleanup, doc routing, and senior review. |
 | AWS local preflight | [`aws-local-preflight`](skills/aws-local-preflight/SKILL.md) | Moto Server coverage and endpoint isolation for complete local application flows; extends the local CI contract. |
+| Agent autonomy | [`repository-assessment`](skills/repository-assessment/SKILL.md) | Trace a workflow down the trust pyramid and identify where an agent can prevent or detect recurring mistakes. |
 | Repository reviews | [`multi-role-repo-review`](skills/multi-role-repo-review/SKILL.md), [`technical-debt-auditor`](skills/technical-debt-auditor/SKILL.md) | Evidence-backed cross-functional reviews and resumable technical-debt audits. |
 | Platform documentation | [`platform-documentation`](skills/platform-documentation/SKILL.md) | Discover behavior from implementation, then write or correct documentation for its readers. |
 | Frontend design | [`design-taste-frontend`](skills/design-taste-frontend/SKILL.md), [`impeccable`](skills/impeccable/SKILL.md) | Imported design guidance with supporting resources and upstream attribution. |
 | Taste workflows | [`taste-new-website`](skills/taste-new-website/SKILL.md), [`taste-redesign-website`](skills/taste-redesign-website/SKILL.md) | Staged briefs, design approval, implementation, and verification derived from Taste's prompt guide. |
 | Writing | [`humanizer`](skills/humanizer/SKILL.md) | Imported guidance for editing AI-generated prose while preserving meaning and voice. |
 | Production readiness | [`production-pass-orchestrator`](skills/production-pass-orchestrator/SKILL.md), [`production-readiness-report`](skills/production-readiness-report/SKILL.md), and eleven specialist skills | Evidence-backed assessments, scoped remediation, release gates, and reports across the complete production flow. |
-| Companion marketplace plugin | [Intuitive Software Design](plugins/README.md) | The maintained marketplace plugin, providing eight design and evaluation skills; managed separately from standalone skill files. |
+| Companion marketplace plugin | [Intuitive Software Design](plugins/README.md) | The maintained marketplace plugin, providing nine design and evaluation skills in version 1.5.0. Managed separately from standalone skill files. |
 | Third-party credits | [`THIRD_PARTY.md`](THIRD_PARTY.md) | Sources, retained licenses, and packaging adaptations for imported skills. |
 | Role profiles | `agents/` | Planning, engineering, review, testing, and documentation perspectives for direct main-agent use or bounded subagent assignments with task-based model selection. |
 | Repo guidance | `AGENTS.md` | Instructions for maintaining this public playbook repository. |
 
-The standalone collection contains 33 skills. The production specialists are:
+The standalone collection contains 34 skills. The production specialists are:
 
 | Skill | Focus |
 | --- | --- |
@@ -555,7 +570,8 @@ skills/worktree-lifecycle/references/worktrees.md
 │   ├── coordinate-active-project-work.md
 │   └── setup-global-codex-support-system.md
 ├── custom-instructions/
-│   └── global-coding-agent-instructions.md
+│   ├── global-coding-agent-instructions.md
+│   └── minimal-experimental.md
 ├── docs/
 │   ├── global-instruction-evaluation.md
 │   └── evidence/
@@ -667,6 +683,9 @@ skills/worktree-lifecycle/references/worktrees.md
     │           ├── repository-AGENTS.md
     │           ├── security.md
     │           └── testing.md
+    ├── repository-assessment/
+    │   ├── SKILL.md
+    │   └── agents/openai.yaml
     ├── session-cleanup/
     │   ├── SKILL.md
     │   ├── agents/openai.yaml

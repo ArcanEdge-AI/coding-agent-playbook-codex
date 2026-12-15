@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repository Assessment"
+  short_description: "Find where agents can prevent and verify mistakes"
+  default_prompt: "Use $repository-assessment to trace a consequential workflow down the trust pyramid, verify existing controls and rank the smallest effective improvements."

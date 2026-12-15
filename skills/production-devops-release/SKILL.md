@@ -58,6 +58,10 @@ Resolve the task mode first: assessment-only work reports findings without sourc
 8. Document rollback steps or rollback gaps.
 9. Record risks in the requested deliverable; update `RISK_REGISTER.md` only when a repository report is in scope.
 
+## Before expanding automation
+
+Trace one representative change through the proposed workflow in an authorized, isolated environment. Verify that a correct result passes and a known bad result stops before delivery. If the workflow cannot detect failure reliably, fix or flag that gap before increasing its reach. Check rollback and the quality signals that matter to users, such as reverts and interaction latency, alongside throughput. Passing checks do not grant merge or deployment authority.
+
 ## Severity guidance
 
 Classify as Blocker when the app cannot be built, deployed, configured, or rolled back safely enough for production.

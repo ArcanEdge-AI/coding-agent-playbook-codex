@@ -91,6 +91,7 @@ Path resolution:
 The installer also includes these self-contained workflow packages under the same skills root:
 
 - `multi-role-repo-review`
+- `repository-assessment`
 - `platform-documentation`
 - `technical-debt-auditor`
 - `design-taste-frontend`
@@ -120,7 +121,7 @@ The installer copies Impeccable's skill and launchers. The launcher can fetch th
 
 Include the maintained **Intuitive Software Design** Codex marketplace plugin using [the companion plugin setup](plugins/README.md). Reuse an installed, enabled marketplace release. If missing, use the supported Codex plugin manager or `codex plugin add intuitive-software-design@openai-curated-remote` when that command is available. Preserve account and host permission requirements.
 
-The plugin provides eight additional skills. Keep those managed by the marketplace rather than copying an older local plugin into the standalone skills tree. Python installation success covers the 33 standalone skills and five agents, not the account's marketplace state. Verify and report companion setup separately; an unavailable or disabled companion is not a passing plugin check. Retire an older local registration only with authority for its exact removal.
+Version 1.5.0 provides nine additional skills. Keep those managed by the marketplace rather than copying an older local plugin into the standalone skills tree. Python installation success covers the 34 standalone skills and five agents, not the account's marketplace state. Verify and report companion setup separately; an unavailable or disabled companion is not a passing plugin check. Retire an older local registration only with authority for its exact removal.
 
 ## Install Modes
 
@@ -135,6 +136,8 @@ Full install:
 - copies complete, self-contained skill packages into `$CODEX_HOME/skills/`
 
 The global instruction body is always installed inside one clearly marked Coding Agent Playbook — Codex Edition section. Existing content outside that section is preserved. Re-running a full install replaces the existing marked section instead of appending a duplicate.
+
+### Managed files
 
 After a successful run, the installer records every managed support-file path and source SHA-256 in `$CODEX_HOME/.coding-agent-playbook-codex-managed-files.tsv`. For refreshed skills the source is the staged release package.
 

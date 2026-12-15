@@ -7,11 +7,11 @@ Use the maintained Codex marketplace release of **Intuitive Software Design** al
 | Name | Intuitive Software Design |
 | Publisher | ArcanEdge AI |
 | Canonical plugin selector | `intuitive-software-design@openai-curated-remote` |
-| Verified marketplace version | 1.3.1 on 2026-11-19 |
+| Verified marketplace version | 1.5.0 |
 | Source | [ArcanEdge-AI/intuitive-software-design](https://github.com/ArcanEdge-AI/intuitive-software-design) |
 | License | Apache-2.0; retained by the marketplace package |
 
-The marketplace plugin supplies these eight skills:
+The marketplace plugin supplies these nine skills:
 
 - `intuitive-software-design`
 - `purpose-first-redesign`
@@ -21,6 +21,7 @@ The marketplace plugin supplies these eight skills:
 - `multi-role-workflow`
 - `connected-experience-design`
 - `behavioral-evaluation`
+- `journey-analytics`
 
 ## Install and verify
 
@@ -35,7 +36,7 @@ codex plugin add intuitive-software-design@openai-curated-remote
 
 Check the actual installed row's plugin ID, version, installed state, and enabled state. A cached directory alone does not prove installation. A newer marketplace release may supersede the verified version above; do not install an older local snapshot merely to match it. The [official skills and plugins guidance](https://learn.chatgpt.com/docs/skills-and-plugins?surface=cli) describes the supported product surfaces.
 
-Keep the marketplace package as the source of truth. This repository does not vendor another copy of its eight skills or register a replacement local plugin. Report account, catalog, connection, or host limitations as incomplete companion setup rather than claiming that the Python installer verified them.
+Keep the marketplace package as the source of truth. This repository does not vendor another copy of its skills or register a replacement local plugin. Report account, catalog, connection, or host limitations as incomplete companion setup rather than claiming that the Python installer verified them.
 
 ## Retire an older local installation
 

@@ -5,11 +5,9 @@ description: Use before finalizing a meaningful code change. Reviews the final d
 
 # Senior Code Review Skill
 
-Use this skill before finalizing meaningful code changes.
+Review the final diff. Keep required gates and relevant checks.
 
-Review only the checks relevant to the final diff. Preserve required gates.
-
-When someone challenges a finding, check the relevant requirement and reproduce the disputed behavior where feasible. Explain the evidence for a finding you retain. Correct or withdraw unsupported claims and identify any remaining uncertainty.
+For disputed findings, check the requirement and reproduce when feasible. Retain, revise or withdraw each with evidence. State remaining uncertainty.
 
 ## Scope and ownership
 
@@ -79,7 +77,7 @@ Ask:
 Would I approve this in code review?
 ```
 
-For assessment-only work, report the risk and proposed correction. When remediation is authorized, fix in-scope issues and verify them. Report remaining risks.
+Keep assessment read-only. Report risks and proposed fixes. When authorized, correct in-scope issues and rerun affected checks. Mark each finding fixed only with verification evidence. Explain deferred or blocked items and residual risks.
 
 Before recommending any test code, including a temporary harness, ask which specific wrong outcome the existing checks and direct observation would miss. Consider the effort to write, debug, and maintain the check. Flag redundant work and consequential gaps separately. Prefer an existing E2E flow. A sufficient existing check can justify zero new tests. Investigate failures against the supported contract. Keep required assertions and repository gates, preserve user-owned tests, and remove only task-created diagnostics and their exclusive support after required coverage passes.
 

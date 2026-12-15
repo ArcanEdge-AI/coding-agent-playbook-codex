@@ -5,7 +5,7 @@ description: Plan work whose handoffs, conflicting writes, approval gates, or ve
 
 # Task Graph Orchestration
 
-Use the task record to show bounded outcomes and their real dependencies. Do not introduce a graph database, scheduler, runner, schema package, or orchestration framework. A work node is an outcome, not automatically a separate agent.
+Record bounded outcomes and real dependencies. Nodes represent outcomes. Avoid new graph infrastructure.
 
 ## Decide Whether to Use a Formal Graph
 
@@ -52,7 +52,7 @@ Add a consolidation node when several accepted outputs must be combined. Add ind
 
 ## Execute Ready Work
 
-Execute only nodes whose dependencies and hidden constraints are satisfied.
+Run only nodes with satisfied dependencies and constraints. For blocked nodes, log obstacles, recovery attempts and results, resume conditions and first action on resumption. Continue ready work. When conditions change, recheck inputs, ownership and approvals before returning eligible nodes to Ready and resuming them.
 
 The main agent completes coherent work directly by default. Use helpers sparingly, only when independent evidence, parallel progress, or context reduction justifies the coordination and review overhead, or governing instructions require independent assistance:
 
@@ -89,4 +89,4 @@ Complete safe inspection, reversible preparation, and validation before a gate w
 
 ## Respect Instruction-Only Limits
 
-This skill provides planning semantics, not a deterministic runtime. Recheck repository state, ownership, node inputs, and approval status at consequential transitions. Do not describe the graph as mechanically enforced.
+The plan provides no mechanical enforcement. Recheck repository state, ownership, inputs and approvals at consequential transitions.

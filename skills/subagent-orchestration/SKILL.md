@@ -5,9 +5,9 @@ description: Use when considering or carrying out bounded delegation. Uses subag
 
 # Subagent Orchestration
 
-The main agent is the primary implementer and owns the requested outcome end to end. Use subagents sparingly, only when a bounded assignment's concrete benefit outweighs its context, coordination, latency, and review cost or governing instructions require independent assistance.
+Root owns delivery and implements by default. Delegate only when required or when a bounded benefit outweighs context, coordination, delay and review costs.
 
-Consulting a role profile for a different perspective does not require this delegation workflow. The main agent can apply the profile's role guidance directly while retaining its configured settings and task authority. Use the workflow below only when considering or carrying out actual delegation; a perspective change does not satisfy an independent-verification gate.
+Consulting a role profile directly preserves root settings and authority, requires no delegation and cannot satisfy independent review.
 
 Use the [delegation reference](references/subagents.md) for assignment and acceptance guidance and [model routing](references/model-routing.md) to select a helper's execution settings.
 
@@ -61,7 +61,7 @@ Pass only necessary context. Do not copy full histories, transcripts, or long lo
 5. Inspect the returned artifact, evidence, scope compliance, and checks.
 6. Reject, revise, or retry work that does not meet its acceptance condition.
 7. Count retries and replacements against the finite allowance. Identify what failed and what will change. Only root may expand the allowance for a new dependency, invalidated gate, or changed user scope. Obtain specific approval immediately before a material cost expansion.
-8. Reuse valid results and avoid repeating unchanged failed approaches.
+8. When a helper stalls, root takes over feasible authorized work after confirming handoff or termination and resolving conflicting writes. Inspect partial results, reuse valid work and recheck affected outputs. Never bypass missing authority, mandatory routing or independent review. Avoid unchanged retries.
 9. Inspect the combined diff and validate integrated behavior.
 10. Reconcile every helper attempt and task-created auxiliary worktree before completion. Close optional task-owned helpers when their output is no longer needed. Preserve their work, and keep any required independent check open.
 

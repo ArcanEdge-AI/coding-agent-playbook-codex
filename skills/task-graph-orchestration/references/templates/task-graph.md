@@ -1,6 +1,6 @@
 # Task Graph: [Task Name]
 
-Use this template only for work that benefits from a formal instruction-only task graph. Keep small or genuinely linear work in the normal working plan.
+Use only for formal planning. Keep small or linear work in the normal plan.
 
 ## Graph Metadata
 
@@ -27,7 +27,7 @@ Use this template only for work that benefits from a formal instruction-only tas
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | N0 | [Work] | [Authoritative inputs] | [Output] | [Observable rule] | None | [Scope] | [Scope or None] | [Root or directly assigned helper] | [Evidence] | Ready |
 
-A node is a work outcome, not automatically an agent. Use states consistently: Proposed, Ready, Running, Complete, Failed, Blocked, or Superseded.
+Node states: Proposed, Ready, Running, Complete, Failed, Blocked, or Superseded.
 
 ## Dependency Edges
 
@@ -57,11 +57,11 @@ Remove this section when no helpers are used.
 | --- | --- | --- | --- | --- | --- | --- |
 | N0 | [Role] | [Independent evidence, parallel progress, or context reduction] | [Workspace and ownership] | [Verified profile or explicit settings] | [Evidence] | 1 |
 
-Use direct root-to-helper assignments. Helpers execute their assignment directly and do not spawn descendants. Retries consume the finite allowance. Record what failed and what changes before retrying.
+Only root delegates. Helpers cannot delegate. Count retries against the allowance. Record failure and changed approach.
 
 ## Worktree Lifecycle
 
-Worktrees are not delegation units. Start with the current workspace and an auxiliary-worktree budget of zero. Only root may issue a worktree permit or create, adopt, repurpose, move, or remove an auxiliary worktree.
+Worktrees do not imply delegation. Default to the current workspace. Only root issues permits and manages auxiliary worktrees.
 
 | Worktree permit | Node or owner | Canonical path | Base ref and SHA | Branch or HEAD | Isolation reason | Integration target | Cleanup condition | State |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -74,6 +74,11 @@ Remove the placeholder row when no auxiliary worktree exists.
 | Node | Attempt | Result | Evidence or produced artifact | Downstream nodes invalidated |
 | --- | --- | --- | --- | --- |
 | N0 | 1 | [Complete / Failed / Blocked] | [Path, command result, diff, or finding] | [None or IDs] |
+
+- Blocked node [ID] and obstacle: [Cause]
+- Recovery attempts: [Action and result per attempt]
+- Resume when: [Required evidence or approval]
+- First action on resumption: [Next step]
 
 ## Completeness Check
 
