@@ -584,6 +584,14 @@ def main() -> int:
     args = parse_args()
     mode = "support-only" if args.support_only else "full"
     try:
+        import pstack
+
+        home = Installer(mode=mode, dry_run=True).codex_home
+        if args.pstack or (args.pstack is None and (home / "playbook-pstack").exists()):
+            if not (pstack.SOURCE / pstack.INDEX).is_file():
+                raise ValueError("Missing pstack marketplace. Use the complete distribution or --without-pstack.")
+            pstack.inspect(pstack.SOURCE)
+
         if args.bundled_skills:
             print("Third-party skills: using the bundled releases listed in THIRD_PARTY.md.")
             Installer(mode=mode, dry_run=args.dry_run).run()
@@ -598,12 +606,10 @@ def main() -> int:
                 stage_skills(bundled, staged)
                 installer = Installer(mode=mode, dry_run=args.dry_run, skills_source=staged)
                 installer.run(keep_config=args.keep_config)
-        sys.dont_write_bytecode = True
-        from pstack import install as install_pstack
-
-        home = Installer(mode=mode, dry_run=True).codex_home
-        checked = install_pstack(home, args.pstack, args.dry_run, args.keep_config,
-                                 lambda root: verify_skills(True, args.keep_config, root, not args.bundled_skills))
+        checked = pstack.install(
+            home, args.pstack, args.dry_run, args.keep_config,
+            lambda root: verify_skills(True, args.keep_config, root, not args.bundled_skills),
+        )
         if not args.dry_run and not checked:
             verify_skills(args.verify_skills, args.keep_config, connected=not args.bundled_skills)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
