@@ -95,6 +95,18 @@ def identity(path):
         return key
 
 
+def matches_promotion(before, after):
+    if before == after:
+        return True
+    # NTFS may protect the DACL and materialize inherited ACEs on rename.
+    # Permit only that conversion, retaining the owner, order and all rights.
+    owner, protected, entries = before
+    if protected:
+        return False
+    explicit = tuple(ace[:1] + bytes([ace[1] & ~0x10]) + ace[2:] for ace in entries)
+    return after == (owner, True, explicit)
+
+
 @contextmanager
 def sibling(path, data, expected):
     stage = path.with_name(".config-" + secrets.token_hex(16) + ".tmp")
