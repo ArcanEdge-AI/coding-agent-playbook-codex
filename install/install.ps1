@@ -1,4 +1,7 @@
 param(
+  [switch]$Diagnose,
+  [switch]$RepairConfig,
+  [switch]$PreferMxc,
   [switch]$Full,
   [switch]$SupportOnly,
   [switch]$DryRun,
@@ -17,6 +20,9 @@ if ($Full -and $SupportOnly) {
 
 $Installer = Join-Path $PSScriptRoot "install.py"
 $InstallerArgs = @($Installer)
+if ($Diagnose) { $InstallerArgs += "--diagnose" }
+if ($RepairConfig) { $InstallerArgs += "--repair-config" }
+if ($PreferMxc) { $InstallerArgs += "--prefer-mxc" }
 if ($Full) { $InstallerArgs += "--full" }
 if ($SupportOnly) { $InstallerArgs += "--support-only" }
 if ($DryRun) { $InstallerArgs += "--dry-run" }

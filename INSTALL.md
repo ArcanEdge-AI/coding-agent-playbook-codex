@@ -281,6 +281,38 @@ Support-only mode:
 py -3 install/install.py --support-only
 ```
 
+### Windows CLI readiness
+
+A successful install verifies the selected files and discovery checks. Shell execution is a separate check. During normal discovery the installer reports the two known ignored user keys below only when the CLI identifies them in a user configuration warning. This adds no CLI request. Silence does not establish that every setting is valid.
+
+Double-click `install/Diagnose.cmd` or run this from the repository root in native Windows PowerShell.
+
+```powershell
+.\install\install.ps1 -Diagnose -KeepConfig
+```
+
+The equivalent Python command is `py -3 install/install.py --diagnose --keep-config`. Diagnostics run independently of installation. They use the Codex CLI on PATH, its active CODEX_HOME and managed requirements in disposable working directories. They do not fetch playbook releases, install plugins, submit inference requests or change Windows services. Codex itself can access managed configuration and maintain local state. If policy or dependencies are unavailable offline, treat readiness as unverified. Desktop, WSL and project overrides may behave differently.
+
+- The CLI must support managed permission profiles and Windows PowerShell must be available. Under `:read-only`, a child must read a random marker and catch access denied for both overwrite and creation. The parent checks the original bytes and absence of the second file. A separate `:workspace` child must create that file with the expected bytes. This exercises local file access only. Launch failure, timeout and missing output cannot pass.
+- The elevated provisioning failure can trigger temporary trials of explicit MXC and then `--enable prefer_mxc`. Both trials must pass the same checks with managed configuration. A successful trial leaves a failing default unresolved until a repair is saved and rechecked. No other sandbox error triggers this recovery.
+- Exit 0 means the checks passed, or a requested `-DryRun` preview completed without probes or changes. Exit 1 means diagnosis or repair is incomplete. Exit 2 covers unsupported platforms and invalid options. A diagnostic failure does not uninstall anything. Development notices for `compress_skill_paths` and `prefer_mxc` are informational.
+
+#### Optional repairs
+
+Close other Codex writers. Confirm this is your user profile and consider other clients sharing it. Choose only the repair you want. These are separate opt-ins. Neither can be combined with `-KeepConfig`. Use Python 3.11+ or an available `tomli` parser for edits.
+
+```powershell
+.\install\install.ps1 -Diagnose -RepairConfig
+.\install\install.ps1 -Diagnose -PreferMxc
+```
+
+- `--repair-config` removes only simple top-level boolean assignments for `ComputerUseAllowForbiddenTargets` and `experimental_use_rmcp_client` that this CLI explicitly reports as ignored in this user's config.toml. It checks the parsed change and re-reads CLI configuration. It preserves unrelated keys, including MCP settings. Review ambiguous syntax manually. A subsequent shell failure is reported separately.
+- `--prefer-mxc` can add `prefer_mxc = true` under `[features]` only after the specific provisioning failure, successful trials and eligibility checks. It leaves an existing preference alone, including explicit false. It retains `[windows] sandbox = "elevated"`, access mode and approval policy. A healthy default needs no change. The final check uses fresh CLI processes with no trial overrides. The original service may still be unavailable.
+
+Review [OpenAI's Windows sandbox guidance](https://learn.chatgpt.com/docs/windows/windows-sandbox) first. MXC depends on native capabilities and policy, including `windows.allow_mxc`. Network behavior, child process lifetime and denied-read glob timing can differ. Ask your administrator about restrictions. Do not relax policy to pass a check.
+
+Each repair stages UTF-8 bytes beside the original, preserving unrelated formatting, comments, BOM and line endings. For an existing file, the installer verifies the owner, DACL protection and ordered access rules on an empty sibling before writing configuration bytes. If permissions cannot be matched, the repair stops. Windows file replacement saves the original under the reported `config.toml.bak.*` name in CODEX_HOME. Keep backups private. After a failed recheck the installer restores the prior state when safe. If another writer changed the file or recovery was interrupted, compare the current file with the backup before restoring individual settings. Preserve later changes. Rerun `-Diagnose -KeepConfig` after recovery.
+
 ## Agent Install Instructions
 
 When an AI coding agent is asked to install this repo, it should:

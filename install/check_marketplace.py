@@ -22,7 +22,7 @@ def inspect(selector, cwd=None):
 
     def read(*args):
         return json.loads(
-            subprocess.check_output(["codex", *args], cwd=cwd, timeout=60)
+            subprocess.check_output(["codex", *args], cwd=cwd, stderr=subprocess.DEVNULL, timeout=60)
         )
 
     matches = [

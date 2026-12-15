@@ -7,6 +7,16 @@ from pathlib import Path
 
 
 def registered(command, cwd, project):
+    from diagnostics import report_ignored
+
+    request = ("skills/list", {"cwds": [project], "forceReload": True})
+    return app_requests(command, cwd, [request], report_ignored)[0]["data"][0]["skills"]
+
+
+def app_requests(command, cwd, requests, on_warning, expected_home=None):
+    """Use one initialized session and consume startup notifications before replies."""
+    replies = []
+    home = None
     with subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, encoding="utf-8") as proc:
         def send(**message):
@@ -20,13 +30,23 @@ def registered(command, cwd, project):
             for line in proc.stdout:
                 msg = json.loads(line)
                 if msg.get("error"):
-                    raise ValueError("Codex rejected the skill discovery request")
-                if msg.get("id") == 1:
+                    raise ValueError("Codex rejected the app-server request")
+                if msg.get("method") == "configWarning":
+                    on_warning(home, msg.get("params", {}).get("summary", ""))
+                if msg.get("id") != (1 if home is None else len(replies) + 2):
+                    continue
+                if home is None:
+                    home = msg["result"].get("codexHome", "")
+                    if expected_home is not None and (not home or not Path(home).samefile(expected_home)):
+                        raise ValueError("Unexpected Codex home")
                     send(method="initialized")
-                    send(id=2, method="skills/list", params={"cwds": [project], "forceReload": True})
-                if msg.get("id") == 2:
-                    return msg["result"]["data"][0]["skills"]
-            raise ValueError("Codex returned no skill list")
+                else:
+                    replies.append(msg["result"])
+                    if len(replies) == len(requests):
+                        return replies
+                method, params = requests[len(replies)]
+                send(id=len(replies) + 2, method=method, params=params)
+            raise ValueError("Incomplete Codex app-server response")
         finally:
             timer.cancel()
             proc.stdin.close()

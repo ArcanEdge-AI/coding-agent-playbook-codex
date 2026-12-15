@@ -25,7 +25,7 @@ def cli(cwd, *args):
     )
     if result.returncode:
         raise ValueError(
-            f"Codex plugin {' '.join(args)} failed. {result.stderr[-400:]}"
+            f"Codex plugin {' '.join(args)} failed. Check CLI configuration and publisher access."
         )
     return result.stdout
 
@@ -205,7 +205,7 @@ def prepare(installer, previous, cwd, bundled, keep_config=False):
             backup = Path(
                 mkdtemp(prefix="playbook-provider-backup-", dir=installer.codex_home)
             )
-            print("Managed standalone backup:", backup)
+            print("Managed standalone backup in CODEX_HOME:", backup.name)
             for folder in retire:
                 dest = backup / str(len(moved)) / folder.name
                 dest.parent.mkdir()
