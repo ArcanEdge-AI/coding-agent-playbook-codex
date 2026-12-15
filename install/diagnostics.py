@@ -152,35 +152,71 @@ def commit(path, original, updated, verify):
     import windows_acl
 
     backup = path.with_name("config.toml.bak." + secrets.token_hex(8))
-    if original is None:
-        with tempfile.TemporaryDirectory(dir=path.parent) as folder:
-            stage = Path(folder) / "config.toml"
-            stage.write_bytes(updated)
-            stage.rename(path)  # Windows refuses an occupied destination.
-    else:
-        access = windows_acl.identity(path)
-        with windows_acl.sibling(path, updated, access) as stage:
-            require(
-                snapshot(path) == original and windows_acl.identity(path) == access,
-                "Configuration changed. Retry after closing other writers.",
-            )
-            print("Recovery filename in CODEX_HOME:", backup.name)
-            replace_file(path, stage, backup)
-    installed_access = windows_acl.identity(path)
-    saved = snapshot(backup) if original is not None else None
+
+    def restore_missing(error, data, access):
+        # ERROR_UNABLE_TO_MOVE_REPLACEMENT_2 leaves the displaced file at
+        # its backup name. Only recover inside the failed replacement step.
+        if getattr(error, "winerror", None) != 1177 or snapshot(path) is not None:
+            return False
+        require(snapshot(backup) == data, "Recovery copy changed. Review manually.")
+        with windows_acl.sibling(backup, data, access) as stage:
+            stage.rename(path)  # Exclusive on Windows. Keep the backup.
+        return True
+
+    saved = original
+    replaced = False
+    attempted = False
     try:
-        if original is not None:
+        if original is None:
+            with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+                stage = Path(folder) / "config.toml"
+                stage.write_bytes(updated)
+                installed_access = windows_acl.identity(stage)
+                stage.rename(path)  # Windows refuses an occupied destination.
+                replaced = True
+        else:
+            access = installed_access = windows_acl.identity(path)
+            with windows_acl.sibling(path, updated, access) as stage:
+                require(
+                    snapshot(path) == original and windows_acl.identity(path) == access,
+                    "Configuration changed. Retry after closing other writers.",
+                )
+                print("Recovery filename in CODEX_HOME:", backup.name)
+                attempted = True
+                replace_file(path, stage, backup)
+                replaced = True
+            installed_access = windows_acl.identity(path)
+            saved = snapshot(backup)
             require(saved == original, "Concurrent edit saved in recovery copy.")
             require(
                 installed_access == access and windows_acl.identity(backup) == access,
                 "Configuration permissions changed during replacement.",
             )
+        require(
+            snapshot(path) == updated and windows_acl.identity(path) == installed_access,
+            "Configuration changed before verification.",
+        )
         verify()
         require(
             snapshot(path) == updated and windows_acl.identity(path) == installed_access,
             "Configuration changed during verification.",
         )
-    except BaseException:
+        if original is not None:
+            require(
+                snapshot(backup) == original and windows_acl.identity(backup) == access,
+                "Recovery copy changed during verification. Review manually.",
+            )
+    except BaseException as error:
+        if not replaced:
+            if not attempted or not backup.exists():
+                raise
+            if restore_missing(error, original, access):
+                require(
+                    snapshot(path) == original and windows_acl.identity(path) == access,
+                    "Check restored configuration and permissions.",
+                )
+                print("Replacement interrupted. Restored prior configuration.")
+                raise
         if snapshot(path) != updated or windows_acl.identity(path) != installed_access:
             raise DiagnosticError("Concurrent changes preserved. Review configuration and any backup.")
         if original is None:
@@ -197,7 +233,11 @@ def commit(path, original, updated, verify):
                     "Concurrent edit preserved. Review the backup.",
                 )
                 displaced = backup.with_suffix(backup.suffix + ".rollback")
-                replace_file(path, stage, displaced)
+                try:
+                    replace_file(path, stage, displaced)
+                except OSError as failure:
+                    if not restore_missing(failure, saved, access):
+                        raise
                 require(snapshot(displaced) == updated, "Concurrent edit retained in the .rollback copy.")
                 require(
                     snapshot(path) == saved and windows_acl.identity(path) == access,
@@ -350,14 +390,16 @@ def windows_checks(args, home):
             if args.repair_config and keys:
                 require(original is not None, "No user configuration to repair.")
 
+                cleaned = edit(original, remove=keys)
+
                 def verify():
-                    remaining, _, _ = settings(cli, cwd, home)
+                    nonlocal config, policy
+                    remaining, config, policy = settings(cli, cwd, home)
                     require(not remaining, "Ignored settings remain after cleanup.")
 
-                commit(path, original, edit(original, remove=keys), verify)
+                commit(path, original, cleaned, verify)
                 print("PASS - removed confirmed ignored keys and rechecked CLI configuration.")
-                original = snapshot(path)
-                _, config, policy = settings(cli, cwd, home)
+                original = cleaned
             elif not keys:
                 print("No confirmed ignored target keys reported by this CLI.")
             elif not args.repair_config:
