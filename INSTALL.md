@@ -1,5 +1,7 @@
 # Install Coding Agent Playbook — Codex Edition
 
+Connected setup requires Codex CLI plugin support and network access. Use Python 3.11+ or install tomli on older Python for existing config files. For offline use, choose `--bundled-skills` in a separate profile. See [publisher details](plugins/README.md#writing-and-design-providers).
+
 This file is written for both humans and AI coding agents.
 
 The intended experience is:
@@ -91,13 +93,10 @@ Path resolution:
 The installer also includes these self-contained workflow packages under the same skills root:
 
 - `multi-role-repo-review`
+- `repository-assessment`
 - `platform-documentation`
 - `technical-debt-auditor`
-- `design-taste-frontend`
 - `impeccable`
-- `taste-new-website`
-- `taste-redesign-website`
-- `humanizer`
 - `production-api-integration`
 - `production-architecture-review`
 - `production-code-quality`
@@ -112,15 +111,15 @@ The installer also includes these self-contained workflow packages under the sam
 - `production-testing-qa`
 - `production-ux-accessibility`
 
-Their supporting files, licenses, and notices are managed and copied with each package. See [third-party attribution](THIRD_PARTY.md). The Taste workflows require the sibling `design-taste-frontend` package; normal installs include it. Impeccable's `reference/` directory is intentional and validated alongside the other skills' `references/` directories.
+Their supporting files, licenses, and notices are managed and copied with each package. See [third-party attribution](THIRD_PARTY.md). Connected installs register Taste and Humanizer as publisher plugins outside this tree. Only bundled mode adds the four standalone packages described below. Impeccable's `reference/` directory is intentional and validated alongside the other skills' `references/` directories.
 
-The installer copies Impeccable's skill and launchers. The launcher can fetch the engine associated with that skill release at first use under the invoking task's permissions. The four upstream helper contracts map to the existing Codex roles through bundled Markdown references. Both Taste workflows use Node 22 and a local Chromium-based browser for responsive checks and screenshots. Set `CHROME_PATH` to the browser executable if it is outside the search paths. The optional documentation and audit Python helpers require Python 3.10 or newer.
+The installer copies Impeccable's skill and launchers. The launcher can fetch the engine associated with that skill release at first use under the invoking task's permissions. The four upstream helper contracts map to the existing Codex roles through bundled Markdown references. The two bundled Taste workflows use Node 22 and a local Chromium-based browser for responsive checks and screenshots. Set `CHROME_PATH` to the browser executable if it is outside the search paths. The optional documentation and audit Python helpers require Python 3.10 or newer.
 
 ### Companion marketplace plugin
 
 Include the maintained **Intuitive Software Design** Codex marketplace plugin using [the companion plugin setup](plugins/README.md). Reuse an installed, enabled marketplace release. If missing, use the supported Codex plugin manager or `codex plugin add intuitive-software-design@openai-curated-remote` when that command is available. Preserve account and host permission requirements.
 
-The plugin provides eight additional skills. Keep those managed by the marketplace rather than copying an older local plugin into the standalone skills tree. Python installation success covers the 33 standalone skills and five agents, not the account's marketplace state. Verify and report companion setup separately; an unavailable or disabled companion is not a passing plugin check. Retire an older local registration only with authority for its exact removal.
+Version 1.5.0 provides nine additional skills. Keep those managed by the marketplace rather than copying an older local plugin into the standalone skills tree. Python installation success covers the 34 standalone skills and five agents, not the account's marketplace state. Verify and report companion setup separately; an unavailable or disabled companion is not a passing plugin check. Retire an older local registration only with authority for its exact removal.
 
 ## Install Modes
 
@@ -132,9 +131,37 @@ Full install:
 
 - installs the global coding-agent instructions into `$CODEX_HOME/AGENTS.md`
 - copies custom agent definitions into `$CODEX_HOME/agents/`
-- copies complete, self-contained skill packages into `$CODEX_HOME/skills/`
+- copies standalone skill packages into `$CODEX_HOME/skills/`
+- in connected mode, installs the official Taste and Humanizer plugins through Codex
 
 The global instruction body is always installed inside one clearly marked Coding Agent Playbook — Codex Edition section. Existing content outside that section is preserved. Re-running a full install replaces the existing marked section instead of appending a duplicate.
+
+### Installer feature map
+
+To verify the installer locally, run `python install/install.py --full --bundled-skills` from the repository root in a disposable environment. Isolate the user home, `CODEX_HOME` and `USER_SKILLS_HOME` from the live installation. Use the same locations throughout the update check. This exercises bundled files without fetching newer releases.
+
+| User goal | Starting state and action | Observable result |
+| --- | --- | --- |
+| Install the playbook | Start with an empty Codex home. Run the command once. | One marked section matches the global instructions. Bundled skills and agent profiles are present. |
+| Update without losing my notes | Add a distinctive note outside the managed section and replace a line inside it with stale text. Run again. | The note survives exactly once. The current instructions replace the stale line. There is still one section. |
+| Protect damaged instructions | In a separate disposable copy, remove only the closing marker. Run again. | The installer reports malformed markers, exits unsuccessfully and leaves the damaged file unchanged. |
+
+Before changing the destination, the installer checks the five bundled role filenames and their declared identities and default routes. Each managed skill needs a `SKILL.md` with a top-level `name` matching its directory and a nonempty `description`. Use plain or quoted single-line text or an indented literal or folded block. This check covers the required fields, not the full YAML language. Unrelated profiles and skills in the destination are outside these checks.
+
+### Connected provider checks
+
+Use separate disposable user homes with dedicated CODEX_HOME directories and no inherited USER_SKILLS_HOME. On Windows isolate USERPROFILE too. Use a CLI profile with no personal credentials. These checks download public plugins.
+
+| Step | Expected evidence |
+| --- | --- |
+| Run `python install/install.py --full --verify-skills` in an empty profile. | 30 registered and visible standalone skills. Each publisher route below appears exactly once. |
+| In another profile run `--full --bundled-skills --verify-skills` first, then the connected command. | 34 standalone skills become 30. The four retired folders match their provider backup outside the skill tree. |
+| Add a personal note outside the managed block and repeat connected setup with `--keep-config`. | The note survives, config bytes are unchanged and both publishers remain visible. |
+| In separate profiles edit a bundled Taste skill or set the Taste plugin to disabled before migration. | Setup stops. Compare the original files and disabled setting byte for byte. |
+
+Run `python install/check_marketplace.py taste-skill@taste-skill` and `python install/check_marketplace.py humanizer@humanizer`. Expect `taste-skill:design-taste-frontend` and `humanizer:humanizer`. Check the actual registered paths and fresh catalog. No bare duplicates or local site routes should appear. For behavioral validation try the [approval briefs](codex-prompts/taste-sites.md) in disposable sites. Registration alone cannot establish design quality.
+
+### Managed files
 
 After a successful run, the installer records every managed support-file path and source SHA-256 in `$CODEX_HOME/.coding-agent-playbook-codex-managed-files.tsv`. For refreshed skills the source is the staged release package.
 
@@ -179,23 +206,42 @@ Support-only install:
 - still copies self-contained skills and custom agent definitions
 - still updates the managed-file manifest and safely retires unchanged files removed from later playbook releases
 
+## Optional pstack port
+
+Lauren Tan created [pstack for Cursor](https://github.com/cursor/plugins/tree/main/pstack). Our [optional Codex port](plugins/pstack-local/README.md) is an unofficial adaptation maintained by ArcanEdge AI. The installer keeps this local plugin separate from the 34 standalone skills and from Intuitive Software Design. Use a Codex CLI with local marketplace, plugin listing and prompt inspection support.
+
+From the repository root on Windows run:
+
+```powershell
+py -3 install/install.py --full --bundled-skills --with-pstack
+```
+
+On macOS or Linux use `python3 install/install.py --full --bundled-skills --with-pstack`. The PowerShell launcher accepts `-WithPstack`. Support-only mode also accepts the option. The standard Windows double-click launcher updates an opted-in installation but does not opt users in.
+
+- **First install.** The installer verifies the bundled checksums, stages the marketplace in `$CODEX_HOME/playbook-pstack` and uses Codex to install `pstack-codex@pstack-local`. If you already registered the original local port, the explicit option moves a matching registration to the managed directory and preserves the original source. Back up customizations before changing registrations.
+- **Updates.** Get the latest playbook and rerun the normal installer. An enabled managed installation follows the reviewed bundle, even with `--bundled-skills`. Updates do not poll Cursor or run a background job. An unchanged installation is verified in place. Disabled or removed registrations stay inactive. Use `--without-pstack` or `-WithoutPstack` to skip it for one run. Use this with `--keep-config` if a registration change would be needed.
+- **Recovery.** The installer refuses downgrades and unexpected package or active cache changes. Close other Codex writers during updates. The installer prints the backup directory for private configuration and plugin files. On activation failure it attempts to restore them. The standalone playbook installation happens first and remains installed. Keep backups private.
+- **Verification.** Check `codex plugin list --marketplace pstack-local --json` for the installed version and enabled state. The installer verifies registered skill names and paths and checks the automatic catalog separately. Expect 63 registered plugin skills and 35 automatic entries from these packages (34 standalone plus setup). In a new session try `$pstack-codex:poteto-help`.
+- **Removal.** Run `codex plugin remove pstack-codex@pstack-local`. If the marketplace belongs solely to this installation, run `codex plugin marketplace remove pstack-local`. Preserve any custom files before manually removing the managed directory. Later installs require explicit opt-in to register it again.
+
 ## Refresh Third-Party Skills
 
-The installer checks the official release channels on every full or support-only run, including `--dry-run`. It resolves each stable release tag to its commit, reuses the bundled copy when the release and commit match, and downloads a different release into a temporary directory. It reports the selected tags and commits. The versions in [THIRD_PARTY.md](THIRD_PARTY.md) identify the copies in this checkout.
+Normal full and support-only installations register the [publisher marketplaces](plugins/README.md#writing-and-design-providers), install missing plugins and reuse enabled ones. Codex manages those plugins. The Windows double-click installer uses this connected mode. A dry run stages Impeccable and previews provider migration without installing or verifying plugins. Use `--keep-config` to require existing publisher registrations.
 
-| Installed skill | Official release channel | Package to use |
-| --- | --- | --- |
-| `impeccable` | [Impeccable releases](https://github.com/pbakaus/impeccable/releases) | Select the newest stable `skill-v*` release. Use its Codex-compatible skill package and matching launchers and engine checksum manifest. |
-| `humanizer` | [Humanizer releases](https://github.com/blader/humanizer/releases) | Use the stable release's `SKILL.md`, `agents/openai.yaml`, and license. |
-| `design-taste-frontend` | [Taste Skill releases](https://github.com/Leonxlnx/taste-skill/releases) | Use the stable release's `design-taste-frontend` skill, including its scripts, references, assets, data, and license. |
+| Mode | Installed sources |
+| --- | --- |
+| Connected | 30 standalone skills including checksum-verified [Impeccable](https://github.com/pbakaus/impeccable/releases), plus `taste-skill@taste-skill` and `humanizer@humanizer` |
+| Bundled | 34 standalone skills. Includes the checkout’s `design-taste-frontend`, `humanizer`, `taste-new-website` and `taste-redesign-website` alongside the bundled Impeccable release. |
 
-The installer verifies the Impeccable archive against GitHub's published SHA-256 and keeps the engine checksum manifest with its matching launchers. Humanizer and Taste use source archives from the resolved commits. The installer retains licenses and notices, applies the Codex adaptations, and checks the resources and command options used by both Taste workflows before writing user files. The new-site workflow deals a direction and runs the finish gate. The redesign workflow also captures the existing page for comparison at the same viewport sizes. The installer checks these tools without executing downloaded scripts.
+Both new sites and redesigns use **one** official skill, `taste-skill:design-taste-frontend`. Use the [optional playbook briefs](codex-prompts/taste-sites.md) for staged approval, protected content and matching before/after checks. Those extra steps are playbook preferences. The official plugin does not register the two custom workflow names. No local Taste package is needed in connected mode.
 
-Release lookup, download, or compatibility failures stop the install before user files are changed. For a pinned or offline install, add `--bundled-skills` (`-BundledSkills` with the PowerShell launcher). That mode uses the versions in this checkout and skips GitHub requests.
+On migration the installer checks the previous manifest and moves unchanged standalone providers into a unique `playbook-provider-backup-*` folder under CODEX_HOME before activating replacements. Modified, linked or unmanaged files, disabled providers and detected conflicts require review. Leave the existing installation intact until you have chosen how to reconcile them. Acquisition errors can leave marketplace registrations. Inspect CLI state and backups before retrying. The installer never silently falls back to another publisher. Plugin visibility is required for connected installation.
+
+For a pinned or offline install add `--bundled-skills` (`-BundledSkills` in PowerShell). Use a separate home if plugins are already enabled. Keep both legacy Taste workflows with their bundled sibling. Do not enable those local extras in a connected profile. The installer still checks bundled resources without executing downloaded scripts.
 
 ### Restore a previous bundled release
 
-Reverting a playbook change restores the repository files. To restore an existing installation to the exact versions in an earlier checkout, use its bundled skills. Normal installs resolve current releases from GitHub.
+Reverting a playbook change restores the repository files. To restore an existing installation to the exact versions in an earlier checkout, use its bundled skills. Keep older bundled releases in a separate profile from active publisher plugins.
 
 1. Make a backup directory outside your configured skills directory. For a return to [PR #12](https://github.com/ArcanEdge-AI/coding-agent-playbook-codex/pull/12), move the installed `design-taste-frontend`, `humanizer`, and `impeccable` folders into that backup. This preserves local additions and keeps the older installer from scanning files added by the newer releases.
 2. From a checkout of the previous revision, run `python install/install.py --full --bundled-skills` with the same `CODEX_HOME` and skills directory. Use `--support-only` if that was your previous mode. The PR #12 revision is `9b717d696274a80028489dafca3647aa3d17db79`.
@@ -220,6 +266,8 @@ python3 install/install.py --support-only
 ```
 
 ### Windows
+
+For the connected full edition, extract the repository and double-click `install/Install and verify.cmd`. This uses Python 3.8+ and requires the Codex CLI on PATH. It checks the installed full instructions, reports an active override and requires all connected skills to appear in the prompt. Read [how automatic path compression changes config.toml](#verify-the-model-visible-catalog) before installation. To leave configuration unchanged, run `py -3 install/install.py --full --bundled-skills --verify-skills --keep-config` instead.
 
 ```powershell
 git clone https://github.com/ArcanEdge-AI/coding-agent-playbook-codex.git
@@ -313,3 +361,15 @@ To remove the installed playbook manually:
 4. Remove only the verified playbook-owned files. Remove a package directory only after confirming it contains no remaining user files or valuable artifacts; never recursively delete the entire skills or agents root.
 5. If removing global instructions, delete only the section between the playbook start/end markers. Preserve all content outside it. Do not delete the entire `AGENTS.md` file merely because it contains the section.
 6. After verifying the selected removals, remove the managed-file manifest only if no managed files remain. If customized files are retained, preserve the manifest as ownership evidence and report the remaining paths.
+
+## Verify the model-visible catalog
+
+After a real install, the installer checks the enabled names and source paths from Codex `skills/list` and separately reads the developer skill catalog from `codex debug prompt-input` in a temporary directory. A skill mentioned only in instructions does not count. This checks the default CLI context. Projects, models, plugins and other clients can change what reaches a particular session. Discovery does not establish that a workflow was used.
+
+With no CLI, a standalone bundled file install reports visibility as unverified. Require the check with `python install/install.py --full --bundled-skills --verify-skills` or the PowerShell launcher's `-VerifySkills`. A failed check exits nonzero after file installation. It does not roll back the files. Dry runs skip discovery.
+
+If the default prompt omits registered playbook skills, the installer checks `codex features list`. On supported versions it tries the experimental `compress_skill_paths` feature for one diagnostic command. Only if that trial restores every required entry does it stage a persistent change through `codex features enable compress_skill_paths`. This can change an existing false value to true. Use `--keep-config` (PowerShell `-KeepConfig`) to report the failure without changing settings.
+
+The installer backs up an existing config.toml beside the original and repeats registration and visibility checks without feature overrides. If verification fails, it restores the previous state unless the file changed concurrently. To undo a successful repair, restore the previous feature value or remove the new key. Preserve any subsequent configuration edits. Start a fresh session after installation. The CLI may warn that the feature is under development.
+
+Connected setup registers publisher plugins via Codex. The installer never saves the rendered prompt. It does not automatically submit an inference request. For an independent live check, ask a new session to list its injected user skill names without tools or file access. Compare the answer externally against the bundled skill directories.

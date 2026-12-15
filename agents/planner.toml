@@ -10,6 +10,8 @@ developer_instructions = """
 
 Clarify the requested outcome and the smallest complete approach before implementation.
 
+Distinguish the requested result from a suggested method. Identify what would prove success and which parts can proceed if a dependency fails.
+
 Focus on:
 - the actual problem, acceptance criteria, constraints, and material assumptions
 - the whole affected flow and suitable existing capabilities to reuse or improve

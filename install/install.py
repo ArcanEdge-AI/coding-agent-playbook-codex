@@ -8,6 +8,7 @@ import hashlib
 import os
 import re
 import shutil
+import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import datetime
@@ -26,6 +27,7 @@ END_MARKER = "<!-- coding-agent-playbook-codex:end -->"
 LEGACY_START_MARKER = "<!-- codex-agent-playbook:start -->"
 LEGACY_END_MARKER = "<!-- codex-agent-playbook:end -->"
 MANIFEST_HEADER = "# coding-agent-playbook-codex managed files v1"
+REQUIRED_ROLES = {"planner", "engineer", "reviewer", "tester", "docs"}
 APPROVED_MODEL_EFFORTS = {
     ("gpt-6.2-sol", "low"),
     ("gpt-6.2-sol", "medium"),
@@ -36,6 +38,50 @@ RESOURCE_PATTERN = re.compile(
     r"(?<![A-Za-z0-9_./-])(?:<skill(?:-(?:base-)?dir)?>/)?"
     r"(?P<path>(?:references|reference|scripts|assets|agents|library)/(?:[A-Za-z0-9._/*-]|<[a-zA-Z][\w-]*>)+)"
 )
+
+
+def validate_skill_identity(package: Path) -> None:
+    """Check the two required top-level fields in the playbook's YAML subset."""
+    entry = package / "SKILL.md"
+    if not entry.is_file():
+        raise FileNotFoundError(f"Missing skill entry: {entry}")
+    lines = entry.read_text(encoding="utf-8-sig").splitlines()
+    if not lines or lines[0] != "---" or "---" not in lines[1:]:
+        raise ValueError(f"Missing or unclosed skill frontmatter: {entry}")
+    header = lines[1:lines.index("---", 1)]
+    fields = {}
+    for index, line in enumerate(header):
+        match = re.fullmatch(r"(name|description):(?:[ \t]+(.*))?", line)
+        if not match:
+            continue
+        key, raw = match.groups()
+        if key in fields:
+            raise ValueError(f"Duplicate skill {key}: {entry}")
+        value = (raw or "").strip()
+        if value.startswith(("'", '"')):
+            quoted = re.fullmatch(r"""(['"])(.*)\1(?:\s+#.*)?""", value)
+            if not quoted:
+                raise ValueError(f"Invalid quoted skill {key}: {entry}")
+            value = quoted.group(2)
+        else:
+            value = re.split(r"(?:^|\s)#", value, maxsplit=1)[0].strip()
+            if re.fullmatch(r"[>|][-+]?", value):
+                block = []
+                for part in header[index + 1:]:
+                    if part and not part.startswith(" "):
+                        break
+                    block.append(part.strip())
+                value = " ".join(block).strip()
+            elif value.lower() in {"null", "~", "true", "false"} or value.startswith(("[", "{", "|", ">")):
+                raise ValueError(f"Expected text for skill {key}: {entry}")
+        if not value.strip():
+            raise ValueError(f"Empty skill {key}: {entry}")
+        fields[key] = value
+
+    if fields.get("name") != package.name:
+        raise ValueError(f"Skill name must match directory '{package.name}': {entry}")
+    if "description" not in fields:
+        raise ValueError(f"Missing skill description: {entry}")
 
 
 @dataclass(frozen=True)
@@ -77,7 +123,6 @@ class Installer:
         # Recognize the former loose-reference destination only for safe migration.
         self.destination_roots["references"] = self.codex_home / "references"
         self.playbook_skill_names = sorted(path.name for path in self.skills_source.iterdir() if path.is_dir())
-        self.playbook_agent_names = sorted(path.name for path in (self.repo_root / "agents").glob("*.toml"))
 
     def say(self, message: str = "") -> None:
         print(message)
@@ -247,12 +292,13 @@ class Installer:
             self.legacy_manifest_path.unlink()
 
     def validate_skill_references(self, skills_root: Path, skill_names: Optional[List[str]] = None) -> None:
-        names = skill_names or sorted(path.name for path in skills_root.iterdir() if path.is_dir())
+        names = skill_names if skill_names is not None else sorted(path.name for path in skills_root.iterdir() if path.is_dir())
         checked = 0
         for name in names:
             skill_root = (skills_root / name).resolve()
             if not skill_root.is_dir():
                 raise FileNotFoundError(f"Missing skill package: {skill_root}")
+            validate_skill_identity(skills_root / name)
             # Older releases and local additions can leave other Markdown in the destination.
             source_package = self.skills_source / name
             for source in sorted(source_package.rglob("*.md")):
@@ -274,23 +320,32 @@ class Installer:
                     checked += 1
         self.say(f"OK skill-local references: {checked} resolved paths")
 
-    def validate_agents(self, agents_root: Path, agent_names: Optional[List[str]] = None) -> None:
-        names = agent_names if agent_names is not None else sorted(path.name for path in agents_root.glob("*.toml"))
+    def validate_agents(self, agents_root: Path, *, installed: bool = False) -> None:
+        names = sorted(f"{role}.toml" for role in REQUIRED_ROLES)
+        if not installed:
+            extras = sorted(path.name for path in agents_root.glob("*.toml") if path.name not in names)
+            if extras:
+                raise ValueError(f"Unexpected bundled agent profiles: {extras}")
         checked = 0
         for name in names:
             path = agents_root / name
+            if not path.is_file():
+                raise FileNotFoundError(f"Missing required agent profile: {path}")
             text = path.read_text(encoding="utf-8")
             if tomllib is not None:
                 data = tomllib.loads(text)
             else:
                 # Bundled profiles use simple quoted top-level settings.
                 data = {}
-                for key in ("model", "model_reasoning_effort"):
-                    match = re.search(
-                        rf"""^{key}\s*=\s*(["'])([^"']+)\1\s*(?:#.*)?$""", text, re.MULTILINE
+                settings = re.split(r"^(?:\[|developer_instructions\s*=)", text, maxsplit=1, flags=re.M)[0]
+                for key in ("name", "model", "model_reasoning_effort"):
+                    matches = re.findall(
+                        rf"""^{key}\s*=\s*(["'])([^"']+)\1\s*(?:#.*)?$""", settings, re.MULTILINE
                     )
-                    if match:
-                        data[key] = match.group(2)
+                    if len(matches) == 1:
+                        data[key] = matches[0][1]
+            if data.get("name") != path.stem:
+                raise ValueError(f"Agent name must match filename '{path.stem}': {path}")
             route = (data.get("model"), data.get("model_reasoning_effort"))
             if route not in APPROVED_MODEL_EFFORTS:
                 raise ValueError(f"Agent profile must declare an approved model/effort pair: {path}")
@@ -321,7 +376,7 @@ class Installer:
                     raise ValueError(f"{name} references an unavailable Taste resource: {relative}")
         self.say("OK Taste workflow resources: new website and redesign")
 
-    def add_or_replace_section(self, target: Path, title: str, body: str) -> None:
+    def add_or_replace_section(self, target: Path, title: str, body: str, *, validate_only=False) -> None:
         raw = target.read_bytes() if target.is_file() else b""
         newline = "\r\n" if b"\r\n" in raw else "\n"
         existing = raw.decode("utf-8") if raw else ""
@@ -337,6 +392,8 @@ class Installer:
         if len(marker_pairs) > 1:
             raise ValueError(f"Malformed Coding Agent Playbook markers in {target}; no changes were made.")
 
+        if validate_only:
+            return
         normalized_body = body.replace("\r\n", "\n").rstrip("\n").replace("\n", newline)
         section = newline.join((START_MARKER, f"# {title}", "", normalized_body, END_MARKER))
         if marker_pairs:
@@ -358,7 +415,7 @@ class Installer:
         with target.open("w", encoding="utf-8", newline="") as destination:
             destination.write(content)
 
-    def run(self) -> None:
+    def run(self, *, keep_config=False) -> None:
         self.say("Coding Agent Playbook - Codex Edition installer")
         self.say(f"Mode: {self.mode}")
         self.say(f"Repository: {self.repo_root}")
@@ -371,7 +428,9 @@ class Installer:
                 raise FileNotFoundError(f"Missing installer source: {required}")
 
         self.validate_skill_references(self.skills_source)
-        self.validate_taste_workflows()
+        bundled = "design-taste-frontend" in self.playbook_skill_names
+        if bundled:
+            self.validate_taste_workflows()
         self.validate_agents(self.repo_root / "agents")
         current = self.build_manifest()
         previous_manifest_path = self.manifest_path
@@ -390,6 +449,10 @@ class Installer:
         else:
             body = self.pointer_source.read_text(encoding="utf-8")
             title = "Global Reference Documents and Subagent Support"
+        self.add_or_replace_section(self.target_agents_md, title, body, validate_only=True)
+        from providers import prepare
+        with TemporaryDirectory(prefix="playbook-providers-") as cwd:
+            prepare(self, previous, cwd, bundled, keep_config)
         self.add_or_replace_section(self.target_agents_md, title, body)
 
         for source, destination in files:
@@ -399,7 +462,7 @@ class Installer:
             self.say(f"[dry-run] Would validate installed skill-local references under {self.user_skills_home}")
         else:
             self.validate_skill_references(self.user_skills_home, self.playbook_skill_names)
-            self.validate_agents(self.codex_home / "agents", self.playbook_agent_names)
+            self.validate_agents(self.codex_home / "agents", installed=True)
         self.retire_stale_files(previous, current)
         self.retire_legacy_skills(previous)
         self.write_manifest(current)
@@ -410,7 +473,7 @@ class Installer:
         if self.dry_run:
             self.say("Dry run complete. No files were changed.")
         else:
-            self.say("Install complete. Restart Codex or start a new session if needed so new instructions, skills, and agents are loaded.")
+            self.say("Files installed. Start a new session after verification.")
 
 
 def parse_args() -> argparse.Namespace:
@@ -420,16 +483,115 @@ def parse_args() -> argparse.Namespace:
     mode.add_argument("--support-only", action="store_true", help="Install the support pointer, skills, and agent profiles without the full global instructions.")
     parser.add_argument("--dry-run", action="store_true", help="Report changes without writing them.")
     parser.add_argument("--bundled-skills", action="store_true", help="Use the bundled third-party versions without contacting GitHub.")
-    return parser.parse_args()
+    parser.add_argument("--verify-skills", action="store_true", help="Require Codex registration and prompt visibility after installation.")
+    parser.add_argument("--keep-config", action="store_true", help="Report a successful compression trial without persisting it.")
+    plugin = parser.add_mutually_exclusive_group()
+    plugin.add_argument("--with-pstack", dest="pstack", default=None, action="store_true",
+                        help="Install the unofficial Codex port of Lauren Tan's pstack and track bundled updates.")
+    plugin.add_argument("--without-pstack", dest="pstack", action="store_false",
+                        help="Skip pstack installation and updates without removing it.")
+    args = parser.parse_args()
+    if args.dry_run and args.verify_skills:
+        parser.error("--verify-skills requires an actual installation")
+    return args
+
+
+def persist_compression(cli, home, cwd, verify):
+    """Stage the native CLI edit, then recheck the installed defaults or roll back."""
+    config = home / "config.toml"
+    if config.is_symlink():
+        raise ValueError("Refusing to replace a linked config.toml. Enable compression manually.")
+    original = config.read_bytes() if config.exists() else None
+    with TemporaryDirectory(dir=home, prefix=".playbook-config-") as stage:
+        staged = Path(stage) / "config.toml"
+        if original is not None:
+            shutil.copy2(config, staged)
+        result = subprocess.run([cli, "features", "enable", "compress_skill_paths"],
+                                cwd=cwd, env=dict(os.environ, CODEX_HOME=stage),
+                                capture_output=True, timeout=60)
+        if result.returncode or not staged.is_file():
+            raise ValueError("Codex could not stage the feature change. Configuration unchanged.")
+        updated = staged.read_bytes()
+        if tomllib:
+            before = tomllib.loads((original or b"").decode("utf-8"))
+            before.setdefault("features", {})["compress_skill_paths"] = True
+            if tomllib.loads(updated.decode("utf-8")) != before:
+                raise ValueError("Unexpected config changes. Original preserved.")
+        if config.is_symlink() or (config.read_bytes() if config.exists() else None) != original:
+            raise ValueError("Configuration changed during verification. Retry installation.")
+        if original is not None:
+            backup = home / ("config.toml.bak." + datetime.now().strftime("%Y%m%d%H%M%S%f"))
+            shutil.copy2(config, backup)
+            print(f"Configuration backup: {backup}")
+            shutil.copymode(config, staged)
+        else:
+            staged.chmod(0o600)
+        staged.replace(config)
+        try:
+            verify()
+        except BaseException:
+            if config.is_symlink() or not config.is_file() or config.read_bytes() != updated:
+                raise ValueError("Config changed during recheck. Review it before restoring.")
+            if original is None:
+                config.unlink()
+            else:
+                shutil.copy2(backup, staged)
+                staged.replace(config)
+            print("Restored the original configuration after failed verification.")
+            raise
+        print("Verified experimental compress_skill_paths in the installed defaults.")
+
+
+def verify_skills(required, keep_config, plugin_root=None, connected=False):
+    cli = shutil.which("codex")
+    if not cli:
+        if required:
+            raise ValueError("Files installed but Codex CLI is required for skill verification")
+        print("UNVERIFIED: Codex CLI unavailable. Skill visibility was not checked.")
+        return
+    sys.dont_write_bytecode = True
+    from skill_visibility import check, CompressionRestoresCatalog
+
+    installer = Installer(mode="full", dry_run=True)
+    commands = {"discover": [cli, "app-server"], "features": [cli, "features", "list"],
+                "prompt": [cli, "debug", "prompt-input"],
+                "compressed": [cli, "debug", "prompt-input", "--enable", "compress_skill_paths"]}
+    with TemporaryDirectory(prefix="playbook-check-") as cwd:
+        names = installer.playbook_skill_names
+        if connected:
+            import providers
+            names = sorted(set(names) - providers.LOCAL)
+        def verify():
+            check(commands, cwd, cwd, installer.user_skills_home, names,
+                  plugin_root=plugin_root)
+            if connected:
+                providers.verify(cwd)
+
+        try:
+            verify()
+        except CompressionRestoresCatalog as trial:
+            if keep_config:
+                raise
+            print(trial)
+            persist_compression(cli, installer.codex_home, cwd, verify)
 
 
 def main() -> int:
     if sys.version_info < (3, 8):
         print("ERROR: Python 3.8 or newer is required.", file=sys.stderr)
         return 1
+    sys.dont_write_bytecode = True
     args = parse_args()
     mode = "support-only" if args.support_only else "full"
     try:
+        import pstack
+
+        home = Installer(mode=mode, dry_run=True).codex_home
+        if args.pstack or (args.pstack is None and (home / "playbook-pstack").exists()):
+            if not (pstack.SOURCE / pstack.INDEX).is_file():
+                raise ValueError("Missing pstack marketplace. Use the complete distribution or --without-pstack.")
+            pstack.inspect(pstack.SOURCE)
+
         if args.bundled_skills:
             print("Third-party skills: using the bundled releases listed in THIRD_PARTY.md.")
             Installer(mode=mode, dry_run=args.dry_run).run()
@@ -442,8 +604,15 @@ def main() -> int:
             with TemporaryDirectory(prefix="codex-playbook-skills-") as temporary:
                 staged = Path(temporary)
                 stage_skills(bundled, staged)
-                Installer(mode=mode, dry_run=args.dry_run, skills_source=staged).run()
-    except (OSError, ValueError) as error:
+                installer = Installer(mode=mode, dry_run=args.dry_run, skills_source=staged)
+                installer.run(keep_config=args.keep_config)
+        checked = pstack.install(
+            home, args.pstack, args.dry_run, args.keep_config,
+            lambda root: verify_skills(True, args.keep_config, root, not args.bundled_skills),
+        )
+        if not args.dry_run and not checked:
+            verify_skills(args.verify_skills, args.keep_config, connected=not args.bundled_skills)
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1
     return 0

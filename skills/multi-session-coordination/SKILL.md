@@ -206,7 +206,7 @@ Return:
 
 ## Stop Conditions
 
-Stop and report the limitation when:
+Pause the affected action and report the limitation under the conditions below. Continue independent work where the project and scope are clear.
 
 - the current project or repository cannot be identified safely
 - relevant work is inaccessible and repository evidence cannot compensate

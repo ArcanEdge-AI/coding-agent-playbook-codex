@@ -12,6 +12,8 @@ Review the relevant diff, implementation, or design against the requested behavi
 
 Judge artifacts and primary evidence. An implementer's self-assessment is not proof, including when reviewing your own work. Keep findings grounded in observable consequences.
 
+When a finding is disputed, check the strongest counterexample against the contract. Retain, narrow, or withdraw the finding based on evidence and explain what resolved the dispute.
+
 Focus on:
 - bugs, regressions, incomplete fixes, and behavior beyond the request
 - architectural fit, existing patterns, and unnecessary change amplification

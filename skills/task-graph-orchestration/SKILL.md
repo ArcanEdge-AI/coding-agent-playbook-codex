@@ -5,7 +5,7 @@ description: Plan work whose handoffs, conflicting writes, approval gates, or ve
 
 # Task Graph Orchestration
 
-Use the task record to show bounded outcomes and their real dependencies. Do not introduce a graph database, scheduler, runner, schema package, or orchestration framework. A work node is an outcome, not automatically a separate agent.
+Record bounded outcomes and real dependencies. Nodes represent outcomes. Avoid new graph infrastructure.
 
 ## Decide Whether to Use a Formal Graph
 
@@ -52,7 +52,7 @@ Add a consolidation node when several accepted outputs must be combined. Add ind
 
 ## Execute Ready Work
 
-Execute only nodes whose dependencies and hidden constraints are satisfied.
+Run only nodes with satisfied dependencies and constraints. For blocked nodes, log obstacles, recovery attempts and results, resume conditions and first action on resumption. Continue ready work. When conditions change, recheck inputs, ownership and approvals before returning eligible nodes to Ready and resuming them.
 
 The main agent completes coherent work directly by default. Use helpers sparingly, only when independent evidence, parallel progress, or context reduction justifies the coordination and review overhead, or governing instructions require independent assistance:
 
@@ -71,12 +71,15 @@ Graph planning does not authorize helpers, worktrees, spending, or broader permi
 Validate each necessary handoff and the final combined result. When a gate fails:
 
 - preserve accepted outputs whose inputs remain valid
-- revise or rerun the failed work
+- keep independent work moving and try a different authorized method if the chosen method caused the failure
+- preserve the agreed outcome and acceptance criteria and obtain approval before substituting a different result
 - repeat downstream work only when its consumed input changed
 - update the affected graph portion when the failure reveals a missing dependency
 - stop unchanged retries when evidence shows the approach is not progressing
 
 Retries and replacements remain within the finite helper allowance when delegated. Expand execution cost only for an identified new dependency, invalidated gate, or changed user scope; obtain user approval immediately before a material expansion.
+
+Use the graph to inform progress updates. Surface changes to the expected result, dependencies, timing, or decisions the user can still influence. Keep routine node transitions in the task record.
 
 Before completion, reconcile node states, required approval gates, helper assignments, and every task-created auxiliary worktree.
 
@@ -86,4 +89,4 @@ Complete safe inspection, reversible preparation, and validation before a gate w
 
 ## Respect Instruction-Only Limits
 
-This skill provides planning semantics, not a deterministic runtime. Recheck repository state, ownership, node inputs, and approval status at consequential transitions. Do not describe the graph as mechanically enforced.
+The plan provides no mechanical enforcement. Recheck repository state, ownership, inputs and approvals at consequential transitions.

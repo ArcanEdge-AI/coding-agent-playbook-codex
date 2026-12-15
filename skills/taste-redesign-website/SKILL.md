@@ -70,6 +70,8 @@ node "<taste>/scripts/start.mjs" brand --page <kind> --bg "<background-hex>" --i
 
 ## Step 4. Compare and verify
 
+For code-driven motion, describe what moves, its timing, and what stays fixed. Use the existing stack where practical. Inspect playback and intermediate frames for jumps, sliding contact points, or lost depth. Check physical movement, anatomy, and composition where relevant. Verify the reduced-motion alternative. If playback is unavailable, record the gap in the audit.
+
 Rebuild the production page. Repeat the baseline captures and measurements for the same routes, states, and five viewport pairs under `<evidence>/after`. Open each before-and-after pair. Apply the guide's full consistency, layout, copy, and performance checks to the finished page. Review motion and reduced-motion behavior where used. Exercise links, menus, form validation, and the submission path on the authorized preview. Report any unexercised destination.
 
 ```text

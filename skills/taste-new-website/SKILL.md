@@ -58,6 +58,8 @@ Use the emitted style links and tokens for the approved IDs. For supplied brand 
 
 ## Step 3. Check the build and inspect the evidence
 
+For code-driven motion, describe what moves, its timing, and what stays fixed. Use the existing stack where practical. Inspect playback and intermediate frames for jumps, sliding contact points, or lost depth. Check physical movement, anatomy, and composition where relevant. Verify the reduced-motion alternative. If playback is unavailable, record the gap in the audit.
+
 Run the guide's copy lint on the built HTML or actual copy source, plus its full consistency, layout, and performance checks on the rendered route. Exercise the primary action and review motion and its reduced-motion behavior where used. Run applicable project checks. Rebuild after changes. Capture the finished page at **1440×900, 1024×768, 820×1180, 768×1024, and 390×844**. Run the following screenshot command for each pair, changing the width, height, and filename. Open each image.
 
 ```text

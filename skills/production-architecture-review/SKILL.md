@@ -51,6 +51,12 @@ Resolve the task mode first: assessment-only work reports findings without sourc
 8. Implement structural fixes only within authorized remediation scope. A production blocker establishes severity, not permission to change code during an assessment.
 9. Include architecture notes in the requested deliverable; modify project documentation only when authorized.
 
+## Check dependency boundaries
+
+Use directory and file names as clues to feature ownership, execution context and performance constraints. Confirm them against the dependency graph, build rules and actual callers. Keep changes with the owning feature where the project supports it.
+
+For example, a desktop app may forbid direct imports between the renderer and main process, even for types. Trace re-exports and type-only imports. Check that both sides use the shared contract and that the contract does not pull in either implementation. Where enforcement is authorized, verify the existing checker rejects the forbidden path and accepts the shared one. Preserve local conventions in projects with different boundaries.
+
 ## Severity guidance
 
 Classify as Blocker when architecture prevents building, deploying, securing, or operating a critical production flow.
