@@ -376,7 +376,7 @@ class Installer:
                     raise ValueError(f"{name} references an unavailable Taste resource: {relative}")
         self.say("OK Taste workflow resources: new website and redesign")
 
-    def add_or_replace_section(self, target: Path, title: str, body: str) -> None:
+    def add_or_replace_section(self, target: Path, title: str, body: str, *, validate_only=False) -> None:
         raw = target.read_bytes() if target.is_file() else b""
         newline = "\r\n" if b"\r\n" in raw else "\n"
         existing = raw.decode("utf-8") if raw else ""
@@ -392,6 +392,8 @@ class Installer:
         if len(marker_pairs) > 1:
             raise ValueError(f"Malformed Coding Agent Playbook markers in {target}; no changes were made.")
 
+        if validate_only:
+            return
         normalized_body = body.replace("\r\n", "\n").rstrip("\n").replace("\n", newline)
         section = newline.join((START_MARKER, f"# {title}", "", normalized_body, END_MARKER))
         if marker_pairs:
@@ -413,7 +415,7 @@ class Installer:
         with target.open("w", encoding="utf-8", newline="") as destination:
             destination.write(content)
 
-    def run(self) -> None:
+    def run(self, *, keep_config=False) -> None:
         self.say("Coding Agent Playbook - Codex Edition installer")
         self.say(f"Mode: {self.mode}")
         self.say(f"Repository: {self.repo_root}")
@@ -426,7 +428,9 @@ class Installer:
                 raise FileNotFoundError(f"Missing installer source: {required}")
 
         self.validate_skill_references(self.skills_source)
-        self.validate_taste_workflows()
+        bundled = "design-taste-frontend" in self.playbook_skill_names
+        if bundled:
+            self.validate_taste_workflows()
         self.validate_agents(self.repo_root / "agents")
         current = self.build_manifest()
         previous_manifest_path = self.manifest_path
@@ -445,6 +449,10 @@ class Installer:
         else:
             body = self.pointer_source.read_text(encoding="utf-8")
             title = "Global Reference Documents and Subagent Support"
+        self.add_or_replace_section(self.target_agents_md, title, body, validate_only=True)
+        from providers import prepare
+        with TemporaryDirectory(prefix="playbook-providers-") as cwd:
+            prepare(self, previous, cwd, bundled, keep_config)
         self.add_or_replace_section(self.target_agents_md, title, body)
 
         for source, destination in files:
@@ -534,7 +542,7 @@ def persist_compression(cli, home, cwd, verify):
         print("Verified experimental compress_skill_paths in the installed defaults.")
 
 
-def verify_skills(required, keep_config, plugin_root=None):
+def verify_skills(required, keep_config, plugin_root=None, connected=False):
     cli = shutil.which("codex")
     if not cli:
         if required:
@@ -549,9 +557,15 @@ def verify_skills(required, keep_config, plugin_root=None):
                 "prompt": [cli, "debug", "prompt-input"],
                 "compressed": [cli, "debug", "prompt-input", "--enable", "compress_skill_paths"]}
     with TemporaryDirectory(prefix="playbook-check-") as cwd:
+        names = installer.playbook_skill_names
+        if connected:
+            import providers
+            names = sorted(set(names) - providers.LOCAL)
         def verify():
-            check(commands, cwd, cwd, installer.user_skills_home, installer.playbook_skill_names,
+            check(commands, cwd, cwd, installer.user_skills_home, names,
                   plugin_root=plugin_root)
+            if connected:
+                providers.verify(cwd)
 
         try:
             verify()
@@ -566,6 +580,7 @@ def main() -> int:
     if sys.version_info < (3, 8):
         print("ERROR: Python 3.8 or newer is required.", file=sys.stderr)
         return 1
+    sys.dont_write_bytecode = True
     args = parse_args()
     mode = "support-only" if args.support_only else "full"
     try:
@@ -581,15 +596,16 @@ def main() -> int:
             with TemporaryDirectory(prefix="codex-playbook-skills-") as temporary:
                 staged = Path(temporary)
                 stage_skills(bundled, staged)
-                Installer(mode=mode, dry_run=args.dry_run, skills_source=staged).run()
+                installer = Installer(mode=mode, dry_run=args.dry_run, skills_source=staged)
+                installer.run(keep_config=args.keep_config)
         sys.dont_write_bytecode = True
         from pstack import install as install_pstack
 
         home = Installer(mode=mode, dry_run=True).codex_home
         checked = install_pstack(home, args.pstack, args.dry_run, args.keep_config,
-                                 lambda root: verify_skills(True, args.keep_config, root))
+                                 lambda root: verify_skills(True, args.keep_config, root, not args.bundled_skills))
         if not args.dry_run and not checked:
-            verify_skills(args.verify_skills, args.keep_config)
+            verify_skills(args.verify_skills, args.keep_config, connected=not args.bundled_skills)
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
         print(f"ERROR: {error}", file=sys.stderr)
         return 1

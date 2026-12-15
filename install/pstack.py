@@ -55,6 +55,71 @@ def inspect(root):
     return manifest["version"], files
 
 
+def unique(rows, key, value):
+    matches = [row for row in rows if row.get(key) == value]
+    require(len(matches) <= 1, "ambiguous registration for " + value)
+    return matches[0] if matches else None
+
+
+def local_directory(value):
+    require(isinstance(value, str) and value, "missing local path")
+    path = Path(value)
+    require(path.is_absolute() and path.is_dir() and not path.is_symlink()
+            and not getattr(path, "is_junction", lambda: False)(), "invalid or linked local directory")
+    return path
+
+
+def configured_source(config):
+    if not config.exists():
+        return None
+    try:
+        import tomllib
+    except ImportError:
+        try:
+            import tomli as tomllib
+        except ImportError:
+            # Older Python can still use explicit CLI metadata.
+            return None
+    settings = tomllib.loads(config.read_text(encoding="utf-8-sig"))
+    markets = settings.get("marketplaces", {})
+    require(isinstance(markets, dict), "invalid marketplace configuration")
+    return markets.get(MARKET)
+
+
+def registered_root(entry, config, target):
+    configured = configured_source(config)
+    if entry is None:
+        require(configured is None, "configured marketplace missing from CLI listing")
+        return None
+    # Codex on Windows can omit marketplaceSource when config uses an
+    # extended-length path. Require explicit local provenance in either case.
+    claims = []
+    if "marketplaceSource" in entry:
+        claims.append((entry["marketplaceSource"], "sourceType"))
+    if configured is not None:
+        claims.append((configured, "source_type"))
+    require(claims, "cannot verify local marketplace. Check config.toml and use Python 3.11+ or tomli.")
+    for claim, key in claims:
+        require(isinstance(claim, dict) and claim.get(key) == "local",
+                "marketplace name belongs to another source")
+    root = local_directory(entry.get("root"))
+    for claim, _ in claims:
+        require(root.samefile(local_directory(claim.get("source"))), "conflicting marketplace sources")
+    return target if target.exists() and target.samefile(root) else root
+
+
+def check_plugin_location(row, root):
+    source = row.get("source")
+    require(isinstance(source, dict) and source.get("source") == "local"
+            and (root / PACKAGE).samefile(local_directory(source.get("path"))),
+            "plugin source differs from the registered package")
+    if "marketplaceSource" in row:
+        claim = row["marketplaceSource"]
+        require(isinstance(claim, dict) and claim.get("sourceType") == "local"
+                and root.samefile(local_directory(claim.get("source"))),
+                "conflicting plugin marketplace source")
+
+
 def install(home, requested, dry_run, keep_config, verify):
     target = home / "playbook-pstack"
     if requested is False or (not requested and not target.exists()):
@@ -66,7 +131,7 @@ def install(home, requested, dry_run, keep_config, verify):
         return False
     cli = shutil.which("codex")
     require(cli, "Codex CLI required")
-    require(not target.is_symlink(), "refusing a linked destination")
+    require(not target.is_symlink() and not getattr(target, "is_junction", lambda: False)(), "refusing a linked destination")
     config = home / "config.toml"
     cache = home / "plugins" / "cache" / MARKET / PLUGIN
     require(cache.resolve() == cache and not config.is_symlink(), "linked cache or config")
@@ -82,14 +147,16 @@ def install(home, requested, dry_run, keep_config, verify):
 
         def installed():
             rows = plugin("list", "--marketplace", MARKET, "--json")["installed"]
-            return next((r for r in rows if r["pluginId"] == SELECTOR), None)
+            return unique(rows, "pluginId", SELECTOR)
 
-        markets = plugin("marketplace", "list", "--json")["marketplaces"]
-        entry = next((m for m in markets if m["name"] == MARKET), None)
-        previous = Path(entry["root"]).resolve() if entry else None
-        if entry:
-            require(entry["marketplaceSource"]["sourceType"] == "local", "marketplace name belongs to another source")
-        row = installed() if entry else None
+        def registration():
+            markets = plugin("marketplace", "list", "--json")["marketplaces"]
+            return registered_root(unique(markets, "name", MARKET), config, target)
+
+        previous = registration()
+        row = installed() if previous else None
+        if row:
+            check_plugin_location(row, previous)
         had_cache = cache.exists()
         if not requested and (previous != target or not row):
             print("pstack registration changed or removed. Skipping automatic update.")
@@ -110,8 +177,7 @@ def install(home, requested, dry_run, keep_config, verify):
             if old_version == version:
                 require(old_files == files, "content changed without a version bump")
             if row:
-                require(Path(row["source"]["path"]).resolve() == old / PACKAGE and
-                        row["version"] == old_version and hashes(cache / old_version) == old_files,
+                require(row["version"] == old_version and hashes(cache / old_version) == old_files,
                         "cache differs from the registered source. Preserve local edits before updating.")
         if previous == target and row and old_version == version:
             print(f"Already current: {SELECTOR}")
@@ -138,13 +204,14 @@ def install(home, requested, dry_run, keep_config, verify):
                     print(f"Moving marketplace registration from {previous} to {target}. Original files retained.")
                     plugin("marketplace", "remove", MARKET)
                 plugin("marketplace", "add", str(target))
+                require(registration() == target, "Codex registered a different marketplace")
             if cache.exists():
                 cache.rename(backup / "cache")
             plugin("add", SELECTOR)
             row = installed()
-            require(row and row["enabled"] and row["version"] == version and
-                    Path(row["source"]["path"]).resolve() == target / PACKAGE,
+            require(registration() == target and row and row["enabled"] and row["version"] == version,
                     "Codex did not activate the intended version")
+            check_plugin_location(row, target)
             require(hashes(cache / version) == files, "installed bytes differ from the bundled port")
             verify(cache / version)
         except BaseException:
