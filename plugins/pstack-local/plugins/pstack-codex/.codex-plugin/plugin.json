@@ -1,0 +1,13 @@
+{
+  "name": "pstack-codex",
+  "version": "0.15.51+codex.2",
+  "description": "Unofficial local Codex adaptation of Lauren Tan\u2019s pstack with optional Benny workflows.",
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "pstack for Codex",
+    "category": "Developer Tools",
+    "logo": "./assets/logo.png",
+    "shortDescription": "Engineering workflows adapted from Cursor pstack"
+  }
+}
