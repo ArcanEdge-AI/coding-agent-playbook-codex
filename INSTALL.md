@@ -137,6 +137,18 @@ Full install:
 
 The global instruction body is always installed inside one clearly marked Coding Agent Playbook — Codex Edition section. Existing content outside that section is preserved. Re-running a full install replaces the existing marked section instead of appending a duplicate.
 
+### Installer feature map
+
+To verify the installer locally, run `python install/install.py --full --bundled-skills` from the repository root in a disposable environment. Isolate the user home, `CODEX_HOME` and `USER_SKILLS_HOME` from the live installation. Use the same locations throughout the update check. This exercises bundled files without fetching newer releases.
+
+| User goal | Starting state and action | Observable result |
+| --- | --- | --- |
+| Install the playbook | Start with an empty Codex home. Run the command once. | One marked section matches the global instructions. Bundled skills and agent profiles are present. |
+| Update without losing my notes | Add a distinctive note outside the managed section and replace a line inside it with stale text. Run again. | The note survives exactly once. The current instructions replace the stale line. There is still one section. |
+| Protect damaged instructions | In a separate disposable copy, remove only the closing marker. Run again. | The installer reports malformed markers, exits unsuccessfully and leaves the damaged file unchanged. |
+
+Before changing the destination, the installer checks the five bundled role filenames and their declared identities and default routes. Each managed skill needs a `SKILL.md` with a top-level `name` matching its directory and a nonempty `description`. Use plain or quoted single-line text or an indented literal or folded block. This check covers the required fields, not the full YAML language. Unrelated profiles and skills in the destination are outside these checks.
+
 ### Managed files
 
 After a successful run, the installer records every managed support-file path and source SHA-256 in `$CODEX_HOME/.coding-agent-playbook-codex-managed-files.tsv`. For refreshed skills the source is the staged release package.
@@ -223,6 +235,8 @@ python3 install/install.py --support-only
 ```
 
 ### Windows
+
+For the bundled full edition, extract the repository and double-click `install/Install and verify.cmd`. This uses Python 3.8+ and requires the Codex CLI on PATH. It checks the installed full instructions, reports an active override and requires all bundled skills to appear in the prompt. Read [how automatic path compression changes config.toml](#verify-the-model-visible-catalog) before installation. To leave configuration unchanged, run `py -3 install/install.py --full --bundled-skills --verify-skills --keep-config` instead.
 
 ```powershell
 git clone https://github.com/ArcanEdge-AI/coding-agent-playbook-codex.git
@@ -316,3 +330,15 @@ To remove the installed playbook manually:
 4. Remove only the verified playbook-owned files. Remove a package directory only after confirming it contains no remaining user files or valuable artifacts; never recursively delete the entire skills or agents root.
 5. If removing global instructions, delete only the section between the playbook start/end markers. Preserve all content outside it. Do not delete the entire `AGENTS.md` file merely because it contains the section.
 6. After verifying the selected removals, remove the managed-file manifest only if no managed files remain. If customized files are retained, preserve the manifest as ownership evidence and report the remaining paths.
+
+## Verify the model-visible catalog
+
+After a real install, the installer checks the enabled names and source paths from Codex `skills/list` and separately reads the developer skill catalog from `codex debug prompt-input` in a temporary directory. A skill mentioned only in instructions does not count. This checks the default CLI context. Projects, models, plugins and other clients can change what reaches a particular session. Discovery does not establish that a workflow was used.
+
+With no CLI, a normal file install reports visibility as unverified. Require the check with `python install/install.py --full --bundled-skills --verify-skills` or the PowerShell launcher's `-VerifySkills`. A failed check exits nonzero after file installation. It does not roll back the files. Dry runs skip discovery.
+
+If the default prompt omits registered playbook skills, the installer checks `codex features list`. On supported versions it tries the experimental `compress_skill_paths` feature for one diagnostic command. Only if that trial restores every required entry does it stage a persistent change through `codex features enable compress_skill_paths`. This can change an existing false value to true. Use `--keep-config` (PowerShell `-KeepConfig`) to report the failure without changing settings.
+
+The installer backs up an existing config.toml beside the original and repeats registration and visibility checks without feature overrides. If verification fails, it restores the previous state unless the file changed concurrently. To undo a successful repair, restore the previous feature value or remove the new key. Preserve any subsequent configuration edits. Start a fresh session after installation. The CLI may warn that the feature is under development.
+
+The installer leaves plugin settings alone and never saves the rendered prompt. It does not automatically submit an inference request. For an independent live check, ask a new session to list its injected user skill names without tools or file access. Compare the answer externally against the bundled skill directories.

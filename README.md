@@ -92,7 +92,7 @@ An assessment request calls for inspection and an answer. An implementation requ
 | Prose | Explain when a second action represents a genuinely new request. |
 | Human review | Resolve disputed business intent and obtain any required approvals. |
 
-Start at the wide top with the codebase and move down as needed. Cost rises toward human review. Required reviews and approvals still apply at their designated point. The [architecture](skills/production-architecture-review/SKILL.md#check-dependency-boundaries), [code quality](skills/production-code-quality/SKILL.md#prevent-recurring-mistakes) and [QA](skills/production-testing-qa/SKILL.md#verify-the-outcome) guides cover these decisions.
+Start at the wide top with the codebase and move down as needed. Cost rises toward human review. Required reviews and approvals still apply at their designated point. The [architecture](skills/production-architecture-review/SKILL.md#check-dependency-boundaries), [code quality](skills/production-code-quality/SKILL.md#prevent-recurring-mistakes) and [QA](skills/production-testing-qa/SKILL.md#verify-the-outcome) guides cover these decisions. The [installer feature map](INSTALL.md#installer-feature-map) shows how to make a workflow repeatable.
 
 The [minimal benchmark variant](custom-instructions/minimal-experimental.md) keeps specialist guidance optional unless requested or required. It is an experimental comparison prompt. It omits several explicit workflow routes from the full instructions. The installer continues to use the full instructions by default.
 

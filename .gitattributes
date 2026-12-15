@@ -4,3 +4,5 @@ skills/humanizer/** -text
 skills/impeccable/** -text
 *.sh text eol=lf
 skills/impeccable/scripts/impeccable text eol=lf
+
+install/*.cmd text eol=crlf

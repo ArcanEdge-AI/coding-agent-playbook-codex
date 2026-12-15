@@ -2,6 +2,8 @@ param(
   [switch]$Full,
   [switch]$SupportOnly,
   [switch]$DryRun,
+  [switch]$KeepConfig,
+  [switch]$VerifySkills,
   [switch]$BundledSkills
 )
 
@@ -17,6 +19,9 @@ if ($Full) { $InstallerArgs += "--full" }
 if ($SupportOnly) { $InstallerArgs += "--support-only" }
 if ($DryRun) { $InstallerArgs += "--dry-run" }
 if ($BundledSkills) { $InstallerArgs += "--bundled-skills" }
+
+if ($KeepConfig) { $InstallerArgs += "--keep-config" }
+if ($VerifySkills) { $InstallerArgs += "--verify-skills" }
 
 $Launchers = @(
   @{ Command = "py"; Prefix = @("-3") },
