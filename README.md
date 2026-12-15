@@ -49,6 +49,8 @@
 
 ## Install with One Prompt
 
+Lauren Tan created [pstack for Cursor](https://github.com/cursor/plugins/tree/main/pstack). Our [optional Codex port](plugins/pstack-local/README.md) is an unofficial adaptation maintained by ArcanEdge AI. To include it, add “Install the bundled pstack port with `--with-pstack`” to your prompt. [Install and update pstack](INSTALL.md#optional-pstack-port).
+
 The easiest install path is to give this repo URL to your coding agent:
 
 ```text
@@ -59,7 +61,7 @@ Use full mode for this install or update, even if an older installation exists.
 Use support-only mode only if I explicitly request it.
 Preserve instructions outside the managed section and back up existing files before replacing them.
 Install the global instructions, self-contained skills, and supported custom subagents.
-Use the installer’s default release check for Impeccable, Humanizer, and Taste Skill.
+Use the default connected installer for the official Leonxlnx Taste and blader Humanizer plugins and the upstream Impeccable release.
 Include Intuitive Software Design from the Codex plugin marketplace; reuse the maintained marketplace installation when available.
 Report the installed files, backups, preservation warnings, and validation results.
 ```
@@ -92,7 +94,7 @@ An assessment request calls for inspection and an answer. An implementation requ
 | Prose | Explain when a second action represents a genuinely new request. |
 | Human review | Resolve disputed business intent and obtain any required approvals. |
 
-Start at the wide top with the codebase and move down as needed. Cost rises toward human review. Required reviews and approvals still apply at their designated point. The [architecture](skills/production-architecture-review/SKILL.md#check-dependency-boundaries), [code quality](skills/production-code-quality/SKILL.md#prevent-recurring-mistakes) and [QA](skills/production-testing-qa/SKILL.md#verify-the-outcome) guides cover these decisions.
+Start at the wide top with the codebase and move down as needed. Cost rises toward human review. Required reviews and approvals still apply at their designated point. The [architecture](skills/production-architecture-review/SKILL.md#check-dependency-boundaries), [code quality](skills/production-code-quality/SKILL.md#prevent-recurring-mistakes) and [QA](skills/production-testing-qa/SKILL.md#verify-the-outcome) guides cover these decisions. The [installer feature map](INSTALL.md#installer-feature-map) shows how to make a workflow repeatable.
 
 The [minimal benchmark variant](custom-instructions/minimal-experimental.md) keeps specialist guidance optional unless requested or required. It is an experimental comparison prompt. It omits several explicit workflow routes from the full instructions. The installer continues to use the full instructions by default.
 
@@ -110,7 +112,9 @@ It installs global instructions, self-contained reusable skills, and custom suba
 
 ### Agent install
 
-Ask your coding agent to install the repo URL and follow `INSTALL.md`. The installer checks and pulls the latest stable releases of Impeccable, Humanizer, and Taste Skill on each install or update. [Release refresh and offline options](INSTALL.md#refresh-third-party-skills)
+Ask your coding agent to install the repo URL and follow `INSTALL.md`. Connected setup uses Leonxlnx’s Taste plugin for both new builds and redesigns, blader’s Humanizer plugin and the upstream Impeccable release. Codex manages plugin updates. [Release refresh and offline options](INSTALL.md#refresh-third-party-skills)
+
+Connected setup requires the Codex CLI with plugin support. [Optional site approval prompts](codex-prompts/taste-sites.md) call the official Taste skill directly.
 
 For a manual install, clone the repo and run the commands below. Add `--bundled-skills` to install the checkout's versions offline.
 
@@ -258,16 +262,17 @@ The evidence framework makes recorded results inspectable. It does not claim uni
 | Agent autonomy | [`repository-assessment`](skills/repository-assessment/SKILL.md) | Trace a workflow down the trust pyramid and identify where an agent can prevent or detect recurring mistakes. |
 | Repository reviews | [`multi-role-repo-review`](skills/multi-role-repo-review/SKILL.md), [`technical-debt-auditor`](skills/technical-debt-auditor/SKILL.md) | Evidence-backed cross-functional reviews and resumable technical-debt audits. |
 | Platform documentation | [`platform-documentation`](skills/platform-documentation/SKILL.md) | Discover behavior from implementation, then write or correct documentation for its readers. |
-| Frontend design | [`design-taste-frontend`](skills/design-taste-frontend/SKILL.md), [`impeccable`](skills/impeccable/SKILL.md) | Imported design guidance with supporting resources and upstream attribution. |
-| Taste workflows | [`taste-new-website`](skills/taste-new-website/SKILL.md), [`taste-redesign-website`](skills/taste-redesign-website/SKILL.md) | Staged briefs, design approval, implementation, and verification derived from Taste's prompt guide. |
-| Writing | [`humanizer`](skills/humanizer/SKILL.md) | Imported guidance for editing AI-generated prose while preserving meaning and voice. |
+| Bundled design sources | [`design-taste-frontend`](skills/design-taste-frontend/SKILL.md), [`impeccable`](skills/impeccable/SKILL.md) | Imported design guidance with supporting resources and upstream attribution. |
+| Bundled-only playbook workflows | [`taste-new-website`](skills/taste-new-website/SKILL.md), [`taste-redesign-website`](skills/taste-redesign-website/SKILL.md) | Staged briefs, design approval, implementation, and verification derived from Taste's prompt guide. |
+| Bundled writing source | [`humanizer`](skills/humanizer/SKILL.md) | Imported guidance for editing AI-generated prose while preserving meaning and voice. |
 | Production readiness | [`production-pass-orchestrator`](skills/production-pass-orchestrator/SKILL.md), [`production-readiness-report`](skills/production-readiness-report/SKILL.md), and eleven specialist skills | Evidence-backed assessments, scoped remediation, release gates, and reports across the complete production flow. |
+| Optional local plugin | [pstack for Codex](plugins/pstack-local/README.md) | Unofficial port of Lauren Tan’s pstack. 63 namespaced workflows, updated with the playbook after opt-in. |
 | Companion marketplace plugin | [Intuitive Software Design](plugins/README.md) | The maintained marketplace plugin, providing nine design and evaluation skills in version 1.5.0. Managed separately from standalone skill files. |
 | Third-party credits | [`THIRD_PARTY.md`](THIRD_PARTY.md) | Sources, retained licenses, and packaging adaptations for imported skills. |
 | Role profiles | `agents/` | Planning, engineering, review, testing, and documentation perspectives for direct main-agent use or bounded subagent assignments with task-based model selection. |
 | Repo guidance | `AGENTS.md` | Instructions for maintaining this public playbook repository. |
 
-The standalone collection contains 34 skills. The production specialists are:
+Connected setup provides 30 standalone skills plus two publisher skills. The bundled edition contains 34 standalone skills. The production specialists are:
 
 | Skill | Focus |
 | --- | --- |
@@ -584,9 +589,14 @@ skills/worktree-lifecycle/references/worktrees.md
 │   ├── install.py
 │   ├── install.ps1
 │   ├── install.sh
+│   ├── pstack.py
+│   ├── setup_playbook.py
+│   ├── Install and verify.cmd
+│   ├── skill_visibility.py
 │   ├── skill_releases.py
 │   └── support-only-pointer.md
 ├── plugins/
+│   ├── pstack-local/
 │   └── README.md
 └── skills/
     ├── design-taste-frontend/

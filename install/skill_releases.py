@@ -15,8 +15,6 @@ from urllib.request import Request, urlopen
 
 REPOSITORIES = {
     "impeccable": "pbakaus/impeccable",
-    "humanizer": "blader/humanizer",
-    "design-taste-frontend": "Leonxlnx/taste-skill",
 }
 MAX_ARCHIVE = 64 * 1024 * 1024
 VERSION = r"([0-9]+)\.([0-9]+)\.([0-9]+)"
@@ -36,18 +34,12 @@ def github(repo: str, path: str):
     return json.loads(download(f"https://api.github.com/repos/{repo}/{path}", 8 * 1024 * 1024))
 
 
-def stable_release(name: str, repo: str) -> dict:
-    pattern = re.compile(("skill-v" if name == "impeccable" else "v") + VERSION)
+def stable_release(repo: str) -> dict:
+    pattern = re.compile("skill-v" + VERSION)
 
     def stable(release: dict) -> bool:
         return (release["draft"] is False and release["prerelease"] is False
                 and pattern.fullmatch(release["tag_name"]) is not None)
-
-    if name != "impeccable":
-        release = github(repo, "releases/latest")
-        if not stable(release):
-            raise ValueError("GitHub did not return a stable release with a version tag")
-        return release
 
     # Impeccable also publishes engine and CLI releases in the same repository.
     candidates = []
@@ -152,80 +144,49 @@ def adapt_impeccable(package: Path, bundled: Path) -> None:
             markdown.write_bytes(adapted.encode("utf-8"))
 
 
-def adapt_taste(package: Path) -> None:
-    # These examples name project inputs or files generated in the website.
-    project_assets = re.compile(
-        r"(?<![A-Za-z0-9_./-])assets/(?:img/|client/|icons/<id>\.svg|ui/icons/x\.svg|"
-        r"objects/product-render/specs/my-bike\.json)"
-    )
-    for file in package.rglob("*.md"):
-        text = file.read_text(encoding="utf-8")
-        adapted = project_assets.sub(r"./\g<0>", text)
-        if file == package / "SKILL.md":
-            header, body = adapted.split("\n---\n", 1)
-            header = re.sub(r"(?m)^hooks:[^\n]*(?:\n[ \t]+[^\n]*)*\n?", "", header).rstrip()
-            body = re.sub(r" \(in Claude Code it also runs when you finish;[^)]*\)", "", body)
-            adapted = header + "\n---\n\nRun the finish gate explicitly in Codex.\n\n" + body.lstrip()
-        elif file == package / "references/gate.md":
-            adapted = re.sub(r"(?ms)^## As a hook\s*\n.*?(?=^## |\Z)", "", adapted).rstrip() + "\n"
-        if adapted != text:
-            file.write_bytes(adapted.encode("utf-8"))
-
-
-def fetch_package(name: str, repo: str, release: dict, commit: str, bundled: Path, package: Path) -> None:
+def fetch_package(repo: str, release: dict, commit: str, bundled: Path, package: Path) -> None:
     tag = release["tag_name"]
     release_url = f"https://github.com/{repo}/releases/tag/{tag}"
-    if name == "impeccable":
-        assets = [asset for asset in release["assets"] if asset["name"] == "universal.zip"]
-        if len(assets) != 1 or not re.fullmatch(r"sha256:[0-9a-f]{64}", assets[0].get("digest") or ""):
-            raise ValueError("The release must publish universal.zip with a SHA-256 digest")
-        archive = download(f"https://github.com/{repo}/releases/download/{tag}/universal.zip")
-        if f"sha256:{hashlib.sha256(archive).hexdigest()}" != assets[0]["digest"]:
-            raise ValueError("Checksum mismatch for universal.zip")
-        unpack(archive, package, ".agents/skills/impeccable/", exclude=("agents/",))
-        require_files(package, "SKILL.md", "scripts/impeccable", "scripts/impeccable.cmd",
-                      "scripts/VERSION", "scripts/engine-checksums.txt")
-        version = (package / "scripts/VERSION").read_text(encoding="utf-8").strip()
-        checksums = (package / "scripts/engine-checksums.txt").read_text(encoding="utf-8")
-        if not re.fullmatch(VERSION, version) or not re.search(rf"^{re.escape(version)} \S+ [0-9a-f]{{64}}$", checksums, re.M):
-            raise ValueError("The Impeccable launcher version has no matching engine checksums")
-        source_url = f"https://raw.githubusercontent.com/{repo}/{commit}"
-        for filename in ("LICENSE", "NOTICE.md"):
-            if not (package / filename).is_file():
-                (package / filename).write_bytes(download(f"{source_url}/{filename}", 1024 * 1024))
-        for license_file in bundled.glob("LICENSE.*"):
-            target = package / license_file.name
-            if not target.is_file():
-                shutil.copy2(license_file, target)
-        metadata = package / "agents/openai.yaml"
-        metadata.parent.mkdir(exist_ok=True)
-        shutil.copy2(bundled / "agents/openai.yaml", metadata)
-        adapt_impeccable(package, bundled)
-    else:
-        archive = download(f"https://codeload.github.com/{repo}/zip/{commit}")
-        prefix = f"{repo.split('/')[-1]}-{commit}/"
-        if name == "humanizer":
-            unpack(archive, package, prefix, only={"SKILL.md", "LICENSE", "agents/openai.yaml"})
-            require_files(package, "agents/openai.yaml")
-        else:
-            unpack(archive, package, prefix + "skills/taste-skill/", exclude=("evals/",), license_path=prefix + "LICENSE")
-            require_files(package, "SKILL.md")
-            adapt_taste(package)
+    assets = [asset for asset in release["assets"] if asset["name"] == "universal.zip"]
+    if len(assets) != 1 or not re.fullmatch(r"sha256:[0-9a-f]{64}", assets[0].get("digest") or ""):
+        raise ValueError("The release must publish universal.zip with a SHA-256 digest")
+    archive = download(f"https://github.com/{repo}/releases/download/{tag}/universal.zip")
+    if f"sha256:{hashlib.sha256(archive).hexdigest()}" != assets[0]["digest"]:
+        raise ValueError("Checksum mismatch for universal.zip")
+    unpack(archive, package, ".agents/skills/impeccable/", exclude=("agents/",))
+    require_files(package, "SKILL.md", "scripts/impeccable", "scripts/impeccable.cmd",
+                  "scripts/VERSION", "scripts/engine-checksums.txt")
+    version = (package / "scripts/VERSION").read_text(encoding="utf-8").strip()
+    checksums = (package / "scripts/engine-checksums.txt").read_text(encoding="utf-8")
+    if not re.fullmatch(VERSION, version) or not re.search(rf"^{re.escape(version)} \S+ [0-9a-f]{{64}}$", checksums, re.M):
+        raise ValueError("The Impeccable launcher version has no matching engine checksums")
+    source_url = f"https://raw.githubusercontent.com/{repo}/{commit}"
+    for filename in ("LICENSE", "NOTICE.md"):
+        if not (package / filename).is_file():
+            (package / filename).write_bytes(download(f"{source_url}/{filename}", 1024 * 1024))
+    for license_file in bundled.glob("LICENSE.*"):
+        target = package / license_file.name
+        if not target.is_file():
+            shutil.copy2(license_file, target)
+    metadata = package / "agents/openai.yaml"
+    metadata.parent.mkdir(exist_ok=True)
+    shutil.copy2(bundled / "agents/openai.yaml", metadata)
+    adapt_impeccable(package, bundled)
     validate_skill(package)
     notice_file = package / "NOTICE.md"
     heading = "\n\n## Codex Playbook installation source" if notice_file.is_file() else "# Source and attribution"
     with notice_file.open("a", encoding="utf-8", newline="\n") as notice:
         notice.write(f"{heading}\n\n[{tag}]({release_url}), commit `{commit}`.\n")
-        if name != "humanizer":
-            notice.write("The playbook adapts the upstream Markdown for Codex installation and workflow compatibility.\n")
+        notice.write("The playbook adapts the upstream Markdown for Codex installation and workflow compatibility.\n")
 
 
 def stage_skills(bundled: Path, staged: Path) -> None:
+    from providers import LOCAL
     for name in REPOSITORIES:
         if not (bundled / name).is_dir():
             raise ValueError(f"Missing bundled skill package: {name}")
     for path in sorted(bundled.iterdir()):
-        if not path.is_dir():
+        if not path.is_dir() or path.name in LOCAL:
             continue
         package = staged / path.name
         if path.name not in REPOSITORIES:
@@ -233,7 +194,7 @@ def stage_skills(bundled: Path, staged: Path) -> None:
             continue
         repo = REPOSITORIES[path.name]
         try:
-            release = stable_release(path.name, repo)
+            release = stable_release(repo)
             tag = release["tag_name"]
             commit = release_commit(repo, tag)
             notice = (path / "NOTICE.md").read_text(encoding="utf-8")
@@ -241,7 +202,7 @@ def stage_skills(bundled: Path, staged: Path) -> None:
                 shutil.copytree(path, package)
                 print(f"{path.name}: {tag} ({commit}), verified current bundled release")
             else:
-                fetch_package(path.name, repo, release, commit, path, package)
+                fetch_package(repo, release, commit, path, package)
                 print(f"{path.name}: {tag} ({commit}), downloaded official release")
         except (OSError, ValueError, KeyError, TypeError, IndexError, zipfile.BadZipFile, RuntimeError) as error:
             raise ValueError(f"Could not prepare {path.name} from {repo}: {error}") from error

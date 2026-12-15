@@ -2,6 +2,8 @@
 
 The playbook's original material remains MIT-licensed under [LICENSE](LICENSE). Imported third-party work keeps the license and attribution listed below. Inclusion does not claim original authorship or endorsement.
 
+Connected installations use the publisher plugins [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) and [blader/humanizer](https://github.com/blader/humanizer) under their MIT licenses. Both website tasks share the official frontend skill. The local approval workflows below are bundled playbook adaptations.
+
 | Bundled skill | Source and credit | License | Packaging notes |
 | --- | --- | --- | --- |
 | [design-taste-frontend](skills/design-taste-frontend/SKILL.md) | [Taste Skill 2.5.1](https://github.com/Leonxlnx/taste-skill/releases/tag/v2.5.1), Leonxlnx | [MIT](skills/design-taste-frontend/LICENSE) | Includes the design kit, references, site checks, and finish gate. The Codex edition invokes the gate explicitly. [Source commit](skills/design-taste-frontend/NOTICE.md) |
@@ -19,3 +21,7 @@ The production collection includes twelve workflows migrated from the existing C
 The [Intuitive Software Design companion](plugins/README.md) is the maintained marketplace release published by ArcanEdge AI under Apache-2.0. Its skills are not vendored into this repository. Marketplace installation retains its own license, notices, and artwork terms.
 
 The versions above identify the bundled copies. The installer checks the official release channels on each run and records the source of a refreshed package in its installed `NOTICE.md`. See [release refresh and offline options](INSTALL.md#refresh-third-party-skills).
+
+## Optional pstack plugin
+
+Lauren Tan created [pstack for Cursor](https://github.com/cursor/plugins/tree/main/pstack). Our [optional Codex port](plugins/pstack-local/README.md) is an unofficial adaptation maintained by ArcanEdge AI. [Pinned upstream source](https://github.com/cursor/plugins/tree/0a7e681e52d45436846fd182ca728e7d5b5f7435/pstack) · [MIT license and copyright notice for Lauren Tan](plugins/pstack-local/plugins/pstack-codex/LICENSE). The adaptation changes packaging, invocation policies and host-specific instructions.
