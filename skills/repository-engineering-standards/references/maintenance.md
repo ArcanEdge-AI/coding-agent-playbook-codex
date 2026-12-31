@@ -22,3 +22,15 @@ Join by component and rule revision. Split comparable rows from changed conditio
 Check the applicable exceptions against the effective time and scope. An expired exception no longer covers the finding. If two jobs call the same check, compare their candidate, prerequisites, flags, outputs and trust boundaries. Reuse equivalent evidence only where permitted. Preserve an independent required gate even if it shares an implementation with a convenience check.
 
 Return the affected owner, evidence, severity, change classification, actionable next step and the proof that would settle it. For client-only policy drift revisit the client and consumers of its changed outputs. Reuse verified unrelated service results. Leave schedules, shared policies and installations alone.
+
+## Consolidate only equivalent protection
+
+Group by behavior, scope, versions, configuration, failure propagation, side effects and trust boundary. Classify active, implicit, pinned, manual, external, duplicate, superseded and unknown consumers. Verify docs and repository-external owners. Distinct independent gates survive. Count install, maintenance and execution costs separately. Unknown use blocks retirement.
+
+Under change authority establish old behavior, redirect one supported caller, prove bad and good outcomes through the real entry, then check remaining references, lockfile impact and rollback. Retain the previous route until the migration is verified. Record temporary workarounds with owner, removal condition and proof. Preserve user data and historical evidence independently.
+
+## Return a scoped decision
+
+Trigger review on stack or policy changes, a recurring defect, a new component, lost protection, a stale exception or a documented command that no longer resolves. Recheck only affected controls and consumers. Preserve routine schedules. Do not create accounts, schedules, product backlog items or persistent reports by default.
+
+Lead with the highest consequential gap. List owner, decision, supporting identity, confidence, next action and proof. Separate changes to standards from application defects. Example: stop acceptance for an uncovered production route despite a better percentage. Compare a tool upgrade on unchanged source before counting debt. Reproduce a recurring hook failure at the installed entry. Correct a stale README command only after tracing the actual caller. Show counts for new, recurring, retired, inherited and incomparable findings separately.
