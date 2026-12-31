@@ -26,6 +26,8 @@ Work from the exact component, revision and change state. Identify shared inputs
 
 ## Load only what the decision needs
 
+For broad assessments, follow the [automated control checks](references/discovery.md#automated-control-checks) and run `python -I -B scripts/audit.py ROOT` from this skill when source and Git inspection are allowed. Report the eight checks separately, including unknowns. Keep metadata-only requests on the inventory path.
+
 For a broad assessment start with inventory, then select rule guidance and the profiles supported by evidence. Consult adoption guidance only where existing debt or policy migration matters. Trace the relevant enforcement path and request proof for actual coverage. Compare snapshots only when the question involves change over time. A focused verification can reuse a current inventory and skip unrelated profiles. Check relevant source, tool versions, environment and policy before reusing any result.
 
 Use local-ci-preflight for applicable validation integration or production-code-quality for scoped analysis when available and useful. Optional assessment helpers can supply evidence after checking their inputs and side effects. Avoid recursive delegation. If a helper, index or runtime is missing, inspect manifests, documented commands, configuration and consumers directly. Do not install dependencies into a target to make this skill work. State the resulting limits on confidence.
