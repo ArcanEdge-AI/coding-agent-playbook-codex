@@ -1,0 +1,4 @@
+interface:
+  display_name: "Repository Engineering Standards"
+  short_description: "Choose, adopt and verify repository quality controls"
+  default_prompt: "Use $repository-engineering-standards to assess the repository and recommend compatible quality controls."
