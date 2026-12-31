@@ -75,19 +75,23 @@ Remove the placeholder row when no auxiliary worktree exists.
 | --- | --- | --- | --- | --- |
 | N0 | 1 | [Complete / Failed / Blocked] | [Path, command result, diff, or finding] | [None or IDs] |
 
-- Blocked node [ID] and obstacle: [Cause]
-- Recovery attempts: [Action and result per attempt]
-- Resume when: [Required evidence or approval]
-- First action on resumption: [Next step]
-
 ## Completeness Check
 
 - Expected node IDs: [IDs]
 - Accepted node IDs: [IDs]
+- Ready or running node IDs: [IDs or None]
 - Missing node IDs: [IDs or None]
 - Failed node IDs: [IDs or None]
 - Blocked node IDs: [IDs or None]
 - Superseded node IDs: [IDs or None]
+
+## Blockers and Recovery
+
+Use one row per unresolved obstacle. Refer to the execution ledger for completed work and verification evidence. Omit this section when clear.
+
+| Affected nodes | Outstanding result | Obstacle | Recovery attempts and results | Condition to resume | First action after rechecking |
+| --- | --- | --- | --- | --- | --- |
+| [IDs] | [Unmet criterion] | [Exact constraint or gate ID] | [Ledger entries or reason none applies] | [Decision, authority, or observable change needed] | [Next action] |
 
 ## Approval Gates
 

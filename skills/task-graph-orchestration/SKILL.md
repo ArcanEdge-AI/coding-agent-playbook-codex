@@ -52,7 +52,7 @@ Add a consolidation node when several accepted outputs must be combined. Add ind
 
 ## Execute Ready Work
 
-Run only nodes with satisfied dependencies and constraints. For blocked nodes, log obstacles, recovery attempts and results, resume conditions and first action on resumption. Continue ready work. When conditions change, recheck inputs, ownership and approvals before returning eligible nodes to Ready and resuming them.
+Execute only nodes whose dependencies and hidden constraints are satisfied. After each result, update the existing record and continue with newly ready work. A blocked node holds only the work that depends on it. Keep the overall task active while independent work can proceed.
 
 The main agent completes coherent work directly by default. Use helpers sparingly, only when independent evidence, parallel progress, or context reduction justifies the coordination and review overhead, or governing instructions require independent assistance:
 
@@ -81,7 +81,11 @@ Retries and replacements remain within the finite helper allowance when delegate
 
 Use the graph to inform progress updates. Surface changes to the expected result, dependencies, timing, or decisions the user can still influence. Keep routine node transitions in the task record.
 
-Before completion, reconcile node states, required approval gates, helper assignments, and every task-created auxiliary worktree.
+## Recover and Resume
+
+For each unresolved blocker, link the affected nodes to the evidence and recovery attempts. Record the condition that would unblock them and the first action to take once it holds. On resumption, recheck that condition, ownership, inputs, and authority before using prior results.
+
+Before completion, reconcile the requested outcomes with node states, required approval gates, helper assignments, and every task-created auxiliary worktree. Continue any outstanding work that can proceed. Report blockers as they arise. Stop at a blocker only when no authorized work can advance the remaining outcomes. Honor explicit pause points.
 
 ## Enforce Approval Gates
 

@@ -168,6 +168,8 @@ skills/reference-doc-routing/references/templates/repository-AGENTS.md
 
 Keep the rules contributors could otherwise miss, such as a required release check. Link to build and test commands where the project already maintains them.
 
+For repository setup and changes to engineering controls, use [Repository Engineering Standards](skills/repository-engineering-standards/SKILL.md). Review the [design](docs/repository-engineering-standards.md) and [evaluation cases](docs/repository-engineering-standards-evaluation.md) for adoption and verification guidance.
+
 For validation before remote CI, use [Local CI Preflight](skills/local-ci-preflight/SKILL.md). Adapt its [local validation contract](skills/local-ci-preflight/assets/LOCAL_VALIDATION.template.md) to inspected project commands, and merge its [portable agent snippet](skills/local-ci-preflight/assets/AGENTS.local-validation.md) only where equivalent routing is not already present. The supplied contract is intentionally `NOT_CONFIGURED`, not evidence of a passing check.
 
 ### Set up your first guardrail
@@ -272,7 +274,7 @@ The evidence framework makes recorded results inspectable. It does not claim uni
 | Role profiles | `agents/` | Planning, engineering, review, testing, and documentation perspectives for direct main-agent use or bounded subagent assignments with task-based model selection. |
 | Repo guidance | `AGENTS.md` | Instructions for maintaining this public playbook repository. |
 
-Connected setup provides 30 standalone skills plus two publisher skills. The bundled edition contains 34 standalone skills. The production specialists are:
+Connected setup provides 31 standalone skills plus two publisher skills. The bundled edition contains 35 standalone skills. The production specialists are:
 
 | Skill | Focus |
 | --- | --- |
