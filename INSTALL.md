@@ -119,7 +119,7 @@ The installer copies Impeccable's skill and launchers. The launcher can fetch th
 
 Include the maintained **Intuitive Software Design** Codex marketplace plugin using [the companion plugin setup](plugins/README.md). Reuse an installed, enabled marketplace release. If missing, use the supported Codex plugin manager or `codex plugin add intuitive-software-design@openai-curated-remote` when that command is available. Preserve account and host permission requirements.
 
-Version 1.5.0 provides nine additional skills. Keep those managed by the marketplace rather than copying an older local plugin into the standalone skills tree. Python installation success covers the 34 standalone skills and five agents, not the account's marketplace state. Verify and report companion setup separately; an unavailable or disabled companion is not a passing plugin check. Retire an older local registration only with authority for its exact removal.
+Version 1.5.0 provides nine additional skills. Keep those managed by the marketplace rather than copying an older local plugin into the standalone skills tree. Python installation success covers the 35 standalone skills and five agents, not the account's marketplace state. Verify and report companion setup separately; an unavailable or disabled companion is not a passing plugin check. Retire an older local registration only with authority for its exact removal.
 
 ## Install Modes
 
@@ -154,8 +154,8 @@ Use separate disposable user homes with dedicated CODEX_HOME directories and no 
 
 | Step | Expected evidence |
 | --- | --- |
-| Run `python install/install.py --full --verify-skills` in an empty profile. | 30 registered and visible standalone skills. Each publisher route below appears exactly once. |
-| In another profile run `--full --bundled-skills --verify-skills` first, then the connected command. | 34 standalone skills become 30. The four retired folders match their provider backup outside the skill tree. |
+| Run `python install/install.py --full --verify-skills` in an empty profile. | 31 registered and visible standalone skills. Each publisher route below appears exactly once. |
+| In another profile run `--full --bundled-skills --verify-skills` first, then the connected command. | 35 standalone skills become 31. The four retired folders match their provider backup outside the skill tree. |
 | Add a personal note outside the managed block and repeat connected setup with `--keep-config`. | The note survives, config bytes are unchanged and both publishers remain visible. |
 | In separate profiles edit a bundled Taste skill or set the Taste plugin to disabled before migration. | Setup stops. Compare the original files and disabled setting byte for byte. |
 
@@ -208,7 +208,7 @@ Support-only install:
 
 ## Optional pstack port
 
-Lauren Tan created [pstack for Cursor](https://github.com/cursor/plugins/tree/main/pstack). Our [optional Codex port](plugins/pstack-local/README.md) is an unofficial adaptation maintained by ArcanEdge AI. The installer keeps this local plugin separate from the 34 standalone skills and from Intuitive Software Design. Use a Codex CLI with local marketplace, plugin listing and prompt inspection support.
+Lauren Tan created [pstack for Cursor](https://github.com/cursor/plugins/tree/main/pstack). Our [optional Codex port](plugins/pstack-local/README.md) is an unofficial adaptation maintained by ArcanEdge AI. The installer keeps this local plugin separate from the 35 standalone skills and from Intuitive Software Design. Use a Codex CLI with local marketplace, plugin listing and prompt inspection support.
 
 From the repository root on Windows run:
 
@@ -221,7 +221,7 @@ On macOS or Linux use `python3 install/install.py --full --bundled-skills --with
 - **First install.** The installer verifies the bundled checksums, stages the marketplace in `$CODEX_HOME/playbook-pstack` and uses Codex to install `pstack-codex@pstack-local`. If you already registered the original local port, the explicit option moves a matching registration to the managed directory and preserves the original source. Back up customizations before changing registrations.
 - **Updates.** Get the latest playbook and rerun the normal installer. An enabled managed installation follows the reviewed bundle, even with `--bundled-skills`. Updates do not poll Cursor or run a background job. An unchanged installation is verified in place. Disabled or removed registrations stay inactive. Use `--without-pstack` or `-WithoutPstack` to skip it for one run. Use this with `--keep-config` if a registration change would be needed.
 - **Recovery.** The installer refuses downgrades and unexpected package or active cache changes. Close other Codex writers during updates. The installer prints the backup directory for private configuration and plugin files. On activation failure it attempts to restore them. The standalone playbook installation happens first and remains installed. Keep backups private.
-- **Verification.** Check `codex plugin list --marketplace pstack-local --json` for the installed version and enabled state. The installer verifies registered skill names and paths and checks the automatic catalog separately. Expect 63 registered plugin skills and 35 automatic entries from these packages (34 standalone plus setup). In a new session try `$pstack-codex:poteto-help`.
+- **Verification.** Check `codex plugin list --marketplace pstack-local --json` for the installed version and enabled state. The installer verifies registered skill names and paths and checks the automatic catalog separately. Expect 63 registered plugin skills and 36 automatic entries from these packages (35 standalone plus setup). In a new session try `$pstack-codex:poteto-help`.
 - **Removal.** Run `codex plugin remove pstack-codex@pstack-local`. If the marketplace belongs solely to this installation, run `codex plugin marketplace remove pstack-local`. Preserve any custom files before manually removing the managed directory. Later installs require explicit opt-in to register it again.
 
 ## Refresh Third-Party Skills
@@ -230,8 +230,8 @@ Normal full and support-only installations register the [publisher marketplaces]
 
 | Mode | Installed sources |
 | --- | --- |
-| Connected | 30 standalone skills including checksum-verified [Impeccable](https://github.com/pbakaus/impeccable/releases), plus `taste-skill@taste-skill` and `humanizer@humanizer` |
-| Bundled | 34 standalone skills. Includes the checkout’s `design-taste-frontend`, `humanizer`, `taste-new-website` and `taste-redesign-website` alongside the bundled Impeccable release. |
+| Connected | 31 standalone skills including checksum-verified [Impeccable](https://github.com/pbakaus/impeccable/releases), plus `taste-skill@taste-skill` and `humanizer@humanizer` |
+| Bundled | 35 standalone skills. Includes the checkout’s `design-taste-frontend`, `humanizer`, `taste-new-website` and `taste-redesign-website` alongside the bundled Impeccable release. |
 
 Both new sites and redesigns use **one** official skill, `taste-skill:design-taste-frontend`. Use the [optional playbook briefs](codex-prompts/taste-sites.md) for staged approval, protected content and matching before/after checks. Those extra steps are playbook preferences. The official plugin does not register the two custom workflow names. No local Taste package is needed in connected mode.
 

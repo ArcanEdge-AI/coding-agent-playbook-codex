@@ -59,12 +59,13 @@ Pass only necessary context. Do not copy full histories, transcripts, or long lo
 3. Dispatch only work whose real dependencies are satisfied.
 4. Continue useful non-conflicting root work while the helper runs.
 5. Inspect the returned artifact, evidence, scope compliance, and checks.
-6. Reject, revise, or retry work that does not meet its acceptance condition.
+6. Reject, revise, or retry work that does not meet its acceptance condition. For blocked work, apply the handoff conditions in step 8.
 7. Count retries and replacements against the finite allowance. Identify what failed and what will change. Only root may expand the allowance for a new dependency, invalidated gate, or changed user scope. Obtain specific approval immediately before a material cost expansion.
-8. When a helper stalls, root takes over feasible authorized work after confirming handoff or termination and resolving conflicting writes. Inspect partial results, reuse valid work and recheck affected outputs. Never bypass missing authority, mandatory routing or independent review. Avoid unchanged retries.
-9. Inspect the combined diff and validate integrated behavior.
-10. Reconcile every helper attempt and task-created auxiliary worktree before completion. Close optional task-owned helpers when their output is no longer needed. Preserve their work, and keep any required independent check open.
+8. When a helper stalls or is blocked, root takes over feasible authorized work after confirming handoff or termination and resolving conflicting writes. Inspect partial results, reuse valid work and recheck affected outputs. Never bypass missing authority, mandatory routing or independent review. Avoid unchanged retries.
+9. Evaluate material findings against the requirements and evidence. For authorized changes, correct confirmed issues within scope. For review-only work, return findings without editing.
+10. Inspect the combined diff and validate integrated behavior where applicable. Verify corrections against the original findings. Repeat any required independent check whose evidence the correction invalidated.
+11. Reconcile every helper attempt and task-created auxiliary worktree before completion. Close optional task-owned helpers when their output is no longer needed. Preserve their work, and keep any unmet independent check open.
 
 Require independent verification for consequential access-boundary changes, irreversible migrations, comparable risk, and repository-mandated review. Choose evidence or a qualified reviewer appropriate to that risk. Preserve separate human approvals. Report an unmet gate if the required check is unavailable.
 
-Never accept a helper conclusion solely because it sounds confident.
+A helper's report alone cannot establish that a correction worked.

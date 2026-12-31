@@ -71,13 +71,19 @@ When a new temporary workaround must ship, reuse an existing issue or open one i
 
 ## Acceptance and report
 
+Check each material finding against the request and the affected behavior. Inspect the final diff when available.
+
+- For authorized changes, fix confirmed issues within scope. Verify that the original failure is resolved and rerun affected checks. Keep the finding open until the evidence supports closure.
+- For a finding you reject, explain which requirement or evidence rules it out.
+- For review-only work, report confirmed findings and their impact without editing. For blocked or out-of-scope corrections, state the remaining risk and the next action. Keep unmet acceptance gates open.
+
+Use the existing review record or final response. Before recommending approval, confirm that any required independent review still covers the corrected result.
+
 Ask:
 
 ```text
 Would I approve this in code review?
 ```
-
-Keep assessment read-only. Report risks and proposed fixes. When authorized, correct in-scope issues and rerun affected checks. Mark each finding fixed only with verification evidence. Explain deferred or blocked items and residual risks.
 
 Before recommending any test code, including a temporary harness, ask which specific wrong outcome the existing checks and direct observation would miss. Consider the effort to write, debug, and maintain the check. Flag redundant work and consequential gaps separately. Prefer an existing E2E flow. A sufficient existing check can justify zero new tests. Investigate failures against the supported contract. Keep required assertions and repository gates, preserve user-owned tests, and remove only task-created diagnostics and their exclusive support after required coverage passes.
 
