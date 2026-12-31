@@ -222,7 +222,7 @@ def exclusions(pattern, sources):
     return sum(any(matches(p, path) for p in patterns) for path in sources)
 
 
-def configuration(path, text, sources, result):
+def configuration(path, text, sources, result, disabled):
     lines = text.splitlines()
     predicates = {}
     for m in re.finditer(r"(?:const|let|var)\s+(\w+)\s*=\s*([^;]{1,400});", text):
@@ -252,6 +252,8 @@ def configuration(path, text, sources, result):
         if test and test[1] in predicates:
             group, depth = predicates[test[1]], 0
         for rule in RULE.finditer(line):
+            if rule[2] == "off":
+                disabled.append(dict(at, rule=rule[1]))
             if rule[2] == "warn":
                 result[CHECKS[1]].append(dict(at, rule=rule[1], level="warn"))
             if group and rule[2] in ("warn", "off"):
@@ -320,6 +322,7 @@ def component(root, manifest, paths, hook, gaps, entry):
     active = closure(calls, roots)
     controls = {k for k in scripts if CONTROL.match(k)}
     lint = {}
+    disabled = []
     configs = [p for p in paths if "/" not in p and re.fullmatch(r"eslint\.config\.[cm]?[jt]s", p)]
     for k, cmd in scripts.items():
         signature = lint_signature(cmd)
@@ -338,7 +341,7 @@ def component(root, manifest, paths, hook, gaps, entry):
     sources = [p for p in paths if p.endswith(EXT) and not p.endswith((".dart", ".py"))]
     for p in sorted(paths):
         if "/" not in p and re.fullmatch(r"(?:eslint\.config\.[cm]?[jt]s|\.eslintrc\..+|tsconfig[^/]*\.json)", p):
-            configuration(prefix + p, read(root / prefix / p, gaps), sources, result)
+            configuration(prefix + p, read(root / prefix / p, gaps), sources, result, disabled)
     acceptance = {k: v for k, v in lint.items() if k in active}
     budgets = {k: {v["maxWarnings"]} if k in roots else set() for k, v in acceptance.items()}
     for caller in sorted(active & scripts.keys()):
@@ -385,7 +388,19 @@ def component(root, manifest, paths, hook, gaps, entry):
     for row in result[CHECKS[5]]:
         row["scripts"] = sorted(k for k, v in scripts.items()
                                 if any(re.search(r"\b" + name + "=", v) for name in row["variables"]))
-    return {"manifest": manifest, "reachableScripts": sorted(active & scripts.keys()), "roots": sorted(roots), "workflowReferences": sorted(workflow & scripts.keys()),
+    pins = []
+    for path in sorted(paths):
+        if re.fullmatch(r"(?:[\w.-]+/)*(?:policy|pins|checksums)[.-][\w.-]+", path, re.I):
+            for line in read(root / prefix / path, gaps).splitlines():
+                if re.search(r"\b[a-fA-F0-9]{64}\b", line):
+                    pins.extend({"source": path, "target": c} for c in configs if c in line)
+    for key in sorted(active & scripts.keys()):
+        if not calls[key] and key not in lint and CONTROL.match(key):
+            gaps.add("verify terminal control in " + manifest + " " + key)
+    consumers = {"calls": {k: sorted(v) for k, v in calls.items() if v},
+                 "referenced": sorted(referenced & scripts.keys()),
+                 "implicitCandidates": sorted(configs), "pinCandidates": pins}
+    return {"disabledCandidates": sorted(disabled, key=lambda row: (row["file"], row["line"])), "consumers": consumers, "manifest": manifest, "reachableScripts": sorted(active & scripts.keys()), "roots": sorted(roots), "workflowReferences": sorted(workflow & scripts.keys()),
             "documentedOnly": manual, "lintOnPath": acceptance, "checks": result}
 
 

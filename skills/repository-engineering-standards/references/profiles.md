@@ -18,3 +18,11 @@ Start with the resolved dependency graph, compiler targets and actual runner. Re
 | AI | Match provider adapter and schema revision | Check simulated malformed output and valid response, redaction and budget. Live behavior remains unverified |
 
 For a TS web client and Dart mobile client consuming one changed schema, verify the producer once and both consumers on their own targets. Preserve distinct tools. When an unfamiliar manifest is the only evidence, report its path, identify a version source and research the official validation route. Leave enforcement unverified if no authoritative match exists.
+
+## Decide responsibility before selecting tools
+
+Trace from a shipped entry, packaging manifest, route registration or actual test collector. Record path, owners, roles, evidence and uncertainty. A registered API under api/test is still server code. A shared contract inherits all consuming checks. Split development scripts, operational scripts, CI automation, integration fixtures, tests, infrastructure, database migrations, assets, documentation, generated output and configuration by use. Preserve multiple roles. Widen uncertain impact to the owning workspace.
+
+For a browser client with a mobile consumer, check browser compatibility on the client and the mobile analyzer on the device project. Check shared serialization on both. Keep an existing supported Ruff invocation for a Python service. For an unfamiliar extension record the compiler or owner needed to verify it. A formatter selection needs only scope, writer, check mode and existing configuration.
+
+For each applicable category name one canonical rule. Compare editor, staged, fast, full, fix and acceptance paths by resolved version, config, included paths, type information, severity, budget and exit. Fast subsets advertise omissions. Fix writes only by request and requires an independent check of the result. Treat undocumented differences as gaps.

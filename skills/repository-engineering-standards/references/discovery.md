@@ -39,3 +39,19 @@ Interpret schema 1 as screening evidence. The command prints JSON to stdout. Suc
 The scanner recognizes package scripts, common npm, pnpm, Yarn and Bun calls, simple Make targets, direct ESLint, Ruff check and Biome commands, and selected workflow references. Without an explicit entry it follows validate, ci, check and verify if present, otherwise recognized workflow calls. Compare separate routes with separate invocations. Check sibling consumers in monorepos manually.
 
 Rule and environment detection targets common ESLint JS and JSON declarations. Exclusion estimates cover ESLint and TypeScript array patterns. Import hints cover relative JS/TS and Dart, simple TypeScript paths, Dart package imports and basic Python imports. The scanner uses textual patterns, skips files over 2 MB and avoids linked trees. Dynamic expressions, comments, inherited configs, generated sources, aliases, framework auto-discovery and external wrappers may cause misses or extra candidates. Use native evidence when authorized. For unsupported stacks apply the same eight questions to native tools and explicitly mark gaps.
+
+## Read the inventory
+
+Preserve indicators, skipped and errors for existing readers. Multiple manifests indicate candidate components. Verify ownership separately. Empty describes observed entries, unknown includes prose or unfamiliar inputs, and incomplete requires gap review. A Git marker says nothing about tracked or ignored status. Record the requested root, allowed reads, denied scopes and current snapshot separately. Never infer acceptance from a successful listing.
+
+## Trace a control
+
+For each component record entry, caller location, arguments, working directory, environment keys only, exit propagation and target. Follow aliases, native defaults, config extends, package lifecycle, plugins, Git activation, documentation, digest consumers and authorized external callers. Compare optional graph revision and dirty paths with current source. Discard stale edges. Preserve unknowns for dynamic dispatch, unsupported formats and inaccessible external policy.
+
+The static audit adds consumers to each component. Calls are candidate edges. Referenced includes hook or workflow text even when inactive. Implicit candidates are top-level ESLint configurations. Pin candidates are filename mentions beside a possible digest in a conventional policy file. Verify the actual resolved file and digest separately. Unreferenced means no recognized incoming reference. Never infer safe removal from this.
+
+## Verify a candidate
+
+For authorized Git reads run `python -I -B scripts/inputs.py ROOT path/to/file other/path --base BASE_SHA` from the skill. Default candidate is the effective index. Use `--candidate SHA` for committed or proposed trees. Supply exact repository-relative paths from the candidate's own imports, aliases, exports, framework routes, fixtures, assets, shared schemas and test registry. Compare with trusted obligations and working inventory. Resolve deleted and renamed targets both ways. Check ignored status separately with Git check-ignore. Never follow links into another owner.
+
+Exit 0 covers only listed regular path presence, 1 indicates a missing, special or case-mismatched input and 2 unavailable evidence. Verify staged blob content separately, including intent-to-add placeholders, attributes and platform resolution. Classify restored, securely provisioned or generated inputs separately and require isolated proof. A generator name alone proves nothing. Without Git compare authorized immutable manifests. Expand unknown dependency paths to all affected consumers.

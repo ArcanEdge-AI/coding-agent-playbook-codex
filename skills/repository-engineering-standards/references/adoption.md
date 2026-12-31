@@ -26,3 +26,9 @@ Use native evidence first. Otherwise pipe a single JSON object into `python -I -
 ```
 
 The two signatures must independently cover policy, tools, rule semantics, test selection, inputs and workload conditions. Set complete only after proving actual coverage. Optional measure gives prior value, new value and approved absolute tolerance for a lower-is-better metric in identical units. Exit 2 requires investigation, 1 flags regression and 0 records a comparable delta only. Verify absent occurrences before retiring them. Persist nothing automatically. Without Python cancel matching occurrences by hand, classify remaining items against retirement history, then compare measured drift.
+
+## Compare a policy change safely
+
+Freeze trusted rules, severity, scope, required test identities, toolchain and reviewed baseline independently of candidate edits. Review exemptions and policy deltas against that authority. Use the same source with both toolchains to isolate discoveries. Then compare old and proposed source under one trusted policy. Missing coverage or a changed signature blocks direct comparison. Never seed history from candidate output.
+
+Pass verified moves only. Treat extra occurrences as copies. Union concurrent retirements by stable identity against the common ancestor, reconcile collisions and rerun against the actual integration tree. Keep unaffected history unchanged. A clean start has no allowed debt. Rewrites meet current rules. Require separate review for any expansion.

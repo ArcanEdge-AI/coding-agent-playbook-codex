@@ -28,3 +28,38 @@ For pre-push read every supplied local ref, local object, remote ref and remote 
 At acceptance, independently resolve trusted policy, source, target and resulting tree. Reject stale receipts, incomplete tests and ignored nonzero exits. In isolation demonstrate a bypass and catch that same tree independently. Local-only keeps its trusted command. Hosted keeps provider checks pending real evidence. Hybrid combines required receipts. Hook-only and absent CI retain a documented gap until an independent candidate result exists. Non-Git uses immutable input identities and the native entry point.
 
 Report reproduction, candidate identity, cold and warm times, platforms and limits. Repeat only invalidated work. A policy change must still reject a previously blocked fixture under the new path or carry explicit authority for the reduced protection.
+
+## Reconstruct under separate execution authority
+
+Freeze the required commands, platforms, tool identities, lock, input digests, configuration key names, expected test IDs and fixtures from trusted policy. Restore only declared inputs to a fresh root with isolated home and cache. Review install hooks first. Compare locked dependencies, regenerate outputs and compare bytes or a documented normalization. Build and exercise the supported entry from the restored output without working-tree fallbacks. Verify collected and completed IDs, assertions and effects against the trusted inventory. Missing tools are blocked. Substitutions and empty suites cannot pass.
+
+For databases verify fresh setup and upgrade from supported earlier data, constraints, preserved rows, new writes and recovery with synthetic fixtures. Verify applicable native packaging and host variants separately. Record teardown and any retained evidence. Never run production migrations as a discovery check.
+
+## Verify commit and outgoing tips
+
+Resolve effective hooks path, handler order, interpreter and bypasses. Capture prior config and bytes before authorized setup. Repeat setup in isolation and verify one invocation. Restore only unchanged owned integration. Compare logical index entries, modes and working bytes on success, interruption and failure.
+
+Read index blobs with NUL-safe paths, including the unborn branch. Resolve renames, removals, conflicts, executable bits and case. Never stage fixes implicitly. Read every pre-push tuple and validate exact local objects. Handle deletions separately. For new refs use a trusted integration base or expand to the full tree. Include required intermediate commits even if a later tip passes. Independently verify delivered trees after local bypass.
+
+## Compare execution environments
+
+Follow defaults, inherited settings, flags and overrides through actual consumers. Compare required findings and exit behavior under each supported environment. Static disabledCandidates identifies literal off values to investigate. Resolve actual scope and verify enforcement before judging them. Missing evidence invalidates equivalence even if runtime improves.
+
+Key reuse by trusted policy, exact input tree, tool and dependency versions, platform, config, selection and relevant environment. Vary one input per control run. Record first and repeat wall time, peak process-tree memory, workers and misses. Distinguish a parent-only sample. A 4 GiB heap ceiling inside a 2 GiB container warrants capacity review, not an outage claim. Account for native memory and concurrent children. Reduce duplicated work or concurrency first and compare exact findings again.
+
+## Walk the acceptance plan
+
+Record each gate's trusted owner, inputs, prerequisites, command, effective limits, expected evidence, cleanup and independent acceptance. Select from the actual base-to-candidate delta. A custom rule change reaches its config, loaders, all consuming workspaces and their acceptance jobs. Unknown edges broaden selection. Explain every omission. Reconcile local, hosted, hybrid and custom routes against the same obligations. Keep existing provider and approval boundaries.
+
+| Observed condition | Decision |
+| --- | --- |
+| Required compiler unavailable | Block build and dependent tests. Run permitted independent style checks |
+| Another owner or uncertain lock | Reconcile receipt and live owner. Never launch a competing runner |
+| Partial cleanup or interruption | Preserve evidence, verify owned recovery and resume only invalidated work |
+| Changed base, candidate, policy, runtime or target | Replan. Reprove affected gates on the correct candidate |
+| Wrapper returns success after failed child, empty suite or swapped IDs | Reject. Require child exits and exact expected test identities |
+| Complete matching evidence and trusted reuse permitted | Reuse within that scope. Keep independent review and release separate |
+
+Use trusted policy signatures and accurate completeness when comparing normalized debt. The comparison helper cannot authenticate a receipt. A successful check never authorizes dispatch, merge or release.
+
+Verify the executable inside the actual Git client environment. A successful manager setup can still leave a hook that prints a missing-tool warning and exits successfully. Require a bad staged fixture to fail for the expected reason, a good one to pass and exactly one handler invocation per attempt.
