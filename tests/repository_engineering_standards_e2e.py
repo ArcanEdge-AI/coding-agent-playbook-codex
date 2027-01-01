@@ -101,3 +101,33 @@ assert not audit("--entry", "validate")["components"][0]["checks"]["rule_enforce
 assert audit("--entry", "ci")["components"][0]["checks"]["rule_enforcement"]
 assert audit()["components"][0]["checks"]["rule_enforcement"]
 print("Forwarded and conflicting warning budgets passed.")
+
+put("package.json", json.dumps({"scripts": {
+    "validate": 'eslint "src/**/*.ts" --max-warnings 0 && eslint "tests/**/*.ts" || true',
+    "lint": "eslint 'tests/**/*.ts'",
+    "lint:strict": "eslint . --max-warnings 0 || true",
+    "lint:normal": "eslint . --max-warnings 0",
+    "lint:pair": "eslint src && eslint tests",
+    "ci": "npm run lint:pair -- --max-warnings 0",
+}}))
+put("eslint.config.mjs", """export default [{settings: {flag: 0}, rules: {
+  "no-debugger": 0, "no-alert": [1], "eqeqeq": 2
+}}, {rules: {"x": process.env.FAST ? "off" : "error"}}]""")
+component = audit("--entry", "validate")["components"][0]
+checks = component["checks"]
+selected = list(component["lintOnPath"].values())
+assert [s["scope"] for s in selected] == [["src/**/*.ts"], ["tests/**/*.ts"]]
+assert [s["maxWarnings"] for s in selected] == [0, -1]
+assert all(s.get("failureSuppressed") for s in selected)
+assert any(s["script"] == "lint" and s["scope"] == ["tests/**/*.ts"] for s in checks["lint_variants"])
+assert [row["rule"] for row in component["disabledCandidates"]] == ["no-debugger"]
+assert [row["rule"] for row in checks["rule_enforcement"]] == ["no-alert"]
+assert [row["rule"] for row in checks["environment_relaxation"]] == ["x"]
+pair = audit("--entry", "ci")["components"][0]["lintOnPath"]
+assert {tuple(v["scope"]): v["maxWarnings"] for v in pair.values()} == {("src",): -1, ("tests",): 0}
+for entry in ("lint:strict", "lint:normal"):
+    rows = audit("--entry", entry)["components"][0]["checks"]
+    suppressed = entry == "lint:strict"
+    assert any(row.get("failureSuppressed") for row in rows["acceptance_drift"]) == suppressed
+    assert bool(rows["rule_enforcement"]) == suppressed
+print("Quoted scopes, chained lint, swallowed failures and rule severity attribution passed.")
