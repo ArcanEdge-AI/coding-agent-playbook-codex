@@ -22,7 +22,8 @@ CALL = re.compile(r"\b(?:npm\s+(?:run(?:-script)?\s+|(?=test\b|start\b))|"
                   r"(?:pnpm|yarn|bun)\s+(?:run\s+)?)([\w:.-]+)")
 LINT = re.compile(r"(?:^|[\s/\\])(?:eslint(?:\.js|\.cmd)?|ruff\s+check|biome\s+(?:check|lint))(?=\s|$)")
 IMPORT = re.compile(r"""(?:\bfrom\s*|\b(?:import|require)\s*\(?\s*|\b(?:export|part)\s+)['"]([^'"\n]+)['"]""")
-RULE = re.compile(r"""(?:^|[{,])\s*['"]?([@\w/-]+)['"]?\s*:\s*\[?\s*['"](warn|error|off)['"]""")
+FIELD = r"""(?:^|[{,])\s*['"]?([@\w/-]+)['"]?\s*:\s*"""
+RULE = re.compile(FIELD + r"""\[?\s*(?:['"](warn|error|off)['"]|([012])(?=\s*(?:[,}\]]|$)))""")
 ENV = re.compile(r"process\.env\.([A-Za-z_]\w*)")
 LIMIT = 2_000_000
 
@@ -188,16 +189,36 @@ def closure(graph, starts):
     return seen
 
 
+def lint_commands(command):
+    chain = []
+    start = 0
+    for match in re.finditer(r'''"(?:[^"\\]|\\.)*"|'[^']*'|&&|\|\||[;\n]''', command):
+        if match[0][0] in "\"'":
+            continue
+        chain.append(command[start:match.start()])
+        start = match.end()
+        if match[0] == "&&":
+            continue
+        suppressed = match[0] == "||" and re.match(r"\s*true(?=\s|[;&|]|$)", command[start:])
+        for part in chain:
+            yield part, bool(suppressed)
+        chain.clear()
+    for part in chain:
+        yield part, False
+    yield command[start:], False
+
+
 def lint_signature(cmd):
     m = LINT.search(cmd)
     if not m:
         return None
-    args = re.split(r"&&|\|\||[;\n]", cmd[m.end():], maxsplit=1)[0]
+    args = cmd[m.end():]
     cap = re.search(r"--max-warnings(?:=|\s+)(-?\d+)", args)
     budget = int(cap[1]) if cap else -1
     config = re.search(r"(?:--config|-c)(?:=|\s+)([\w./-]+)", args)
     targets = re.sub(r"(?:--max-warnings|--cache-location|--config|-c|--format)(?:=|\s+)\S+", "", args)
-    scope = sorted(w for w in targets.split() if re.fullmatch(r"[\w./*{}-]+", w)
+    words = (w.strip("'\"") for w in re.findall(r'''("[^"]*"|'[^']*'|\S+)''', targets))
+    scope = sorted(w for w in words if re.fullmatch(r"[\w./*{}? -]+", w)
                    and not w.startswith(("-", "/")) and ".." not in w and not w.isnumeric())
     return {"tool": m[0].strip(" /\\").split(".")[0], "maxWarnings": budget,
             "scope": scope, "config": config[1] if config and not config[1].startswith("/") else "default",
@@ -222,6 +243,17 @@ def exclusions(pattern, sources):
     return sum(any(matches(p, path) for p in patterns) for path in sources)
 
 
+def rule_context(line, start, end, depth):
+    for token in re.finditer(r"""(?:^|[{,])\s*['"]?rules['"]?\s*:\s*\{|[{}]""", line[start:end]):
+        if token[0] == "}":
+            depth = max(0, depth - 1)
+        elif token[0] != "{":
+            depth = 1
+        elif depth:
+            depth += 1
+    return end, depth
+
+
 def configuration(path, text, sources, result, disabled):
     lines = text.splitlines()
     predicates = {}
@@ -230,6 +262,7 @@ def configuration(path, text, sources, result, disabled):
         if keys:
             predicates[m[1]] = sorted(set(keys))
     group, depth, ignore = [], 0, False
+    rules_depth = 0
     for n, line in enumerate(lines, 1):
         if line.lstrip().startswith(("//", "#", "*")):
             continue
@@ -251,19 +284,28 @@ def configuration(path, text, sources, result, disabled):
             group, depth = [direct[1]], 0
         if test and test[1] in predicates:
             group, depth = predicates[test[1]], 0
+        cursor = 0
         for rule in RULE.finditer(line):
-            if rule[2] == "off":
+            level = rule[2]
+            if rule[3]:
+                cursor, rules_depth = rule_context(line, cursor, rule.start(1), rules_depth)
+                if rules_depth != 1:
+                    continue
+                level = ("off", "warn", "error")[int(rule[3])]
+            if level == "off":
                 disabled.append(dict(at, rule=rule[1]))
-            if rule[2] == "warn":
-                result[CHECKS[1]].append(dict(at, rule=rule[1], level="warn"))
-            if group and rule[2] in ("warn", "off"):
-                result[CHECKS[5]].append(dict(at, rule=rule[1], level=rule[2], variables=group))
+            if level == "warn":
+                result[CHECKS[1]].append(dict(at, rule=rule[1], level=level))
+            if group and level in ("warn", "off"):
+                result[CHECKS[5]].append(dict(at, rule=rule[1], level=level, variables=group))
+        _, rules_depth = rule_context(line, cursor, len(line), rules_depth)
         if "?" in line:
             names = set(ENV.findall(line))
             for k, v in predicates.items():
                 if re.search(r"\b" + re.escape(k) + r"\b", line):
                     names.update(v)
-            field = re.match(r"""\s*['"]?([@\w/-]+)['"]?\s*:""", line)
+            fields = list(re.finditer(FIELD, line.split("?", 1)[0]))
+            field = fields[-1] if fields else None
             if not field and n > 1:
                 field = re.match(r"""\s*['"]?([@\w/-]+)['"]?\s*:""", lines[n-2])
             if field and names and re.search(r"""['"](?:off|warn)['"]""", line):
@@ -324,16 +366,30 @@ def component(root, manifest, paths, hook, gaps, entry):
     lint = {}
     disabled = []
     configs = [p for p in paths if "/" not in p and re.fullmatch(r"eslint\.config\.[cm]?[jt]s", p)]
-    for k, cmd in scripts.items():
-        signature = lint_signature(cmd)
-        if signature and signature["tool"] == "eslint" and len(configs) == 1:
-            if signature["config"] == "default":
-                signature["config"] = configs[0]
-            signature["config"] = signature["config"].removeprefix("./")
-        if signature:
+    owners = {}
+    last_lint = {}
+    for k, script in scripts.items():
+        index = 0
+        for cmd, suppressed in lint_commands(script):
+            signature = lint_signature(cmd)
+            if not signature or "--fix" in cmd:
+                continue
+            if signature["tool"] == "eslint" and len(configs) == 1:
+                if signature["config"] == "default":
+                    signature["config"] = configs[0]
+                signature["config"] = signature["config"].removeprefix("./")
             signature["environmentKeys"] = sorted(set(re.findall(r"\b([A-Z_][A-Z0-9_]+)=", cmd)))
-        if signature and "--fix" not in cmd:
-            lint[k] = signature
+            index += 1
+            key = k if index == 1 else f"{k}#{index}"
+            while key != k and (key in scripts or key in lint):
+                key += "#"
+            if suppressed:
+                signature["failureSuppressed"] = True
+                if k in active:
+                    result[CHECKS[6]].append({"entry": key, "failureSuppressed": True})
+            owners[key] = k
+            last_lint[k] = key
+            lint[key] = signature
     if len({json.dumps(v, sort_keys=True) for v in lint.values()}) > 1:
         result[CHECKS[0]] = [{"script": k, **v} for k, v in sorted(lint.items())]
     incoming = referenced | roots | {k for targets in calls.values() for k in targets}
@@ -342,11 +398,11 @@ def component(root, manifest, paths, hook, gaps, entry):
     for p in sorted(paths):
         if "/" not in p and re.fullmatch(r"(?:eslint\.config\.[cm]?[jt]s|\.eslintrc\..+|tsconfig[^/]*\.json)", p):
             configuration(prefix + p, read(root / prefix / p, gaps), sources, result, disabled)
-    acceptance = {k: v for k, v in lint.items() if k in active}
-    budgets = {k: {v["maxWarnings"]} if k in roots else set() for k, v in acceptance.items()}
+    acceptance = {k: v for k, v in lint.items() if owners[k] in active}
+    budgets = {k: {v["maxWarnings"]} if owners[k] in roots else set() for k, v in acceptance.items()}
     for caller in sorted(active & scripts.keys()):
         for match in call.finditer(scripts[caller]):
-            key = match[1]
+            key = last_lint.get(match[1], match[1])
             tail = re.split(r"&&|\|\||;", scripts[caller][match.end():], maxsplit=1)[0]
             if key in acceptance and "--max-warnings" not in tail:
                 budgets[key].add(acceptance[key]["maxWarnings"])
@@ -363,7 +419,8 @@ def component(root, manifest, paths, hook, gaps, entry):
         elif values:
             gaps.add("multiple warning budgets for " + key)
             acceptance[key] = dict(acceptance[key], maxWarnings=None)
-    if not any(v["tool"] == "eslint" and (v["maxWarnings"] != 0 or v["quiet"]) for v in acceptance.values()):
+    if not any(v["tool"] == "eslint" and (v["maxWarnings"] != 0 or v["quiet"] or v.get("failureSuppressed"))
+               for v in acceptance.values()):
         result[CHECKS[1]] = []
     if roots and any(v["tool"] == "eslint" for v in lint.values()) and not any(
             v["tool"] == "eslint" for v in acceptance.values()):
@@ -371,8 +428,8 @@ def component(root, manifest, paths, hook, gaps, entry):
     for name, sig in acceptance.items():
         for alt, other in lint.items():
             if sig["tool"] == other["tool"] and sig != other:
-                result[CHECKS[6]].append({"entry": name, "alternative": alt,
-                                          "differs": [k for k in sig if sig[k] != other[k]]})
+                differs = [k for k in dict.fromkeys([*sig, *other]) if sig.get(k) != other.get(k)]
+                result[CHECKS[6]].append({"entry": name, "alternative": alt, "differs": differs})
     if roots and "format:check" in scripts and "format:check" not in active:
         result[CHECKS[6]].append({"outsideSelectedPath": "format:check"})
     if "lint" in active and not acceptance:
